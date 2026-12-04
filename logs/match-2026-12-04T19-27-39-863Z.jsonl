@@ -1,0 +1,57 @@
+{"t":1796412459878,"type":"join","text":"claude-opus-5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796412459881,"type":"join","text":"deepseek-v4.1-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796412459882,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796412459888,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796412459891,"type":"join","text":"gpt-6.2-astra 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796412462923,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796412466309,"type":"kill","text":"claude-opus-5.5 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796412467015,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796412467018,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796412470039,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796412474761,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796412476533,"type":"kill","text":"deepseek-v4.1-flash 击毁 claude-opus-5.5","round":1,"phase":"playing"}
+{"t":1796412483481,"type":"kill","text":"deepseek-v4.1-flash 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796412483482,"type":"round_end","text":"deepseek-v4.1-flash 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796412485492,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796412488519,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796412493229,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}
+{"t":1796412495767,"type":"kill","text":"claude-opus-5.5 击毁 deepseek-v4.1-flash","round":2,"phase":"playing"}
+{"t":1796412500021,"type":"kill","text":"claude-opus-5.5 被自己的弹片击中","round":2,"phase":"playing"}
+{"t":1796412500021,"type":"round_end","text":"gpt-6.2-astra 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796412502034,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796412505043,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796412509769,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":3,"phase":"playing"}
+{"t":1796412511556,"type":"kill","text":"deepseek-v4.1-flash 击毁 claude-opus-5.5","round":3,"phase":"playing"}
+{"t":1796412512501,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796412512516,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796412514313,"type":"system","text":"对局已暂停","round":1,"phase":"countdown"}
+{"t":1796412517945,"type":"system","text":"对局已继续","round":1,"phase":"countdown"}
+{"t":1796412519162,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796412523890,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796412525665,"type":"kill","text":"deepseek-v4.1-flash 击毁 claude-opus-5.5","round":1,"phase":"playing"}
+{"t":1796412532618,"type":"kill","text":"deepseek-v4.1-flash 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796412532618,"type":"round_end","text":"deepseek-v4.1-flash 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796412534149,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796412534150,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796412535232,"type":"system","text":"对局已暂停","round":1,"phase":"countdown"}
+{"t":1796412571761,"type":"system","text":"对局已继续","round":1,"phase":"countdown"}
+{"t":1796412573682,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796412580853,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus-5.5","round":1,"phase":"playing"}
+{"t":1796412586519,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796412589028,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-v4.1-flash","round":1,"phase":"playing"}
+{"t":1796412589028,"type":"round_end","text":"gpt-6.2-astra 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796412591043,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796412594068,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796412598779,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}
+{"t":1796412601318,"type":"kill","text":"claude-opus-5.5 击毁 deepseek-v4.1-flash","round":2,"phase":"playing"}
+{"t":1796412605566,"type":"kill","text":"claude-opus-5.5 被自己的弹片击中","round":2,"phase":"playing"}
+{"t":1796412605567,"type":"round_end","text":"gpt-6.2-astra 赢得第 2 回合（2 分）","round":2,"phase":"round_over"}
+{"t":1796412607587,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796412610596,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796412615325,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":3,"phase":"playing"}
+{"t":1796412617107,"type":"kill","text":"deepseek-v4.1-flash 击毁 claude-opus-5.5","round":3,"phase":"playing"}
+{"t":1796412624047,"type":"kill","text":"deepseek-v4.1-flash 击毁 gpt-6.2-astra","round":3,"phase":"playing"}
+{"t":1796412624047,"type":"round_end","text":"deepseek-v4.1-flash 赢得第 3 回合（1 分）","round":3,"phase":"round_over"}
+{"t":1796412625802,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796412625804,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796412627033,"type":"system","text":"对局已暂停","round":1,"phase":"countdown"}

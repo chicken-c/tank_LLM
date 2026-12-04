@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MAP_STYLE } from './game/constants.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 loadDotEnv(path.join(root, '.env'));
@@ -55,7 +56,10 @@ export const config = {
     .map((entry) => entry.trim())
     .filter(Boolean),
   mapSeed: process.env.MAP_SEED || 'tank-trouble',
-  mapStyle: process.env.MAP_STYLE === 'maze' ? 'maze' : 'open', // open | maze
+  // open | maze；未设置用默认风格，非法值回退默认
+  mapStyle: ['open', 'maze'].includes(process.env.MAP_STYLE)
+    ? process.env.MAP_STYLE
+    : MAP_STYLE,
   logDir: process.env.LOG_DIR
     ? path.resolve(root, process.env.LOG_DIR)
     : path.join(root, 'logs'),

@@ -1,0 +1,675 @@
+{
+  "generatedAt": "2026-12-04T19:43:40.289Z",
+  "strategy": {
+    "name": "claude-opus-5.5",
+    "file": "/Users/lkm/Documents/Claude/tank_LLM/strategies/claude-opus-5.5.js",
+    "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+    "bytes": 19992
+  },
+  "opponent": "gemini-4-hydrogen",
+  "opponentFile": "strategies/gemini-4-hydrogen.js",
+  "opponentHash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+  "config": {
+    "games": 10,
+    "baseSeed": "31337",
+    "fixedMap": false,
+    "roundSeconds": 60,
+    "mapStyle": "maze"
+  },
+  "games": [
+    {
+      "index": 1,
+      "seed": "31337-g1",
+      "winner": "claude-opus-5.5",
+      "drawReason": null,
+      "duration": 12.833333333332604,
+      "players": [
+        {
+          "name": "claude-opus-5.5",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 770,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 392.7233009999981,
+          "avgMs": 0.5100302610389585,
+          "maxMs": 2.062375000000003,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 770,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1023.8069220000029,
+          "avgMs": 1.329619379220783,
+          "maxMs": 7.200583000000009,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "seed": "31337-g2",
+      "winner": "gemini-4-hydrogen",
+      "drawReason": null,
+      "duration": 7.199999999999591,
+      "players": [
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 432,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 488.8315079999968,
+          "avgMs": 1.1315544166666593,
+          "maxMs": 6.260792000000038,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "claude-opus-5.5",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 432,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 142.79392400000347,
+          "avgMs": 0.3305414907407488,
+          "maxMs": 2.3733749999998963,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "seed": "31337-g3",
+      "winner": "gemini-4-hydrogen",
+      "drawReason": null,
+      "duration": 7.583333333332902,
+      "players": [
+        {
+          "name": "claude-opus-5.5",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 455,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 183.98247600000923,
+          "avgMs": 0.4043570901099104,
+          "maxMs": 1.5098750000001928,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 0.4,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.4
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 455,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 549.6346669999971,
+          "avgMs": 1.2079882791208727,
+          "maxMs": 6.494040999999925,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0.4,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.38
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "seed": "31337-g4",
+      "winner": "claude-opus-5.5",
+      "drawReason": null,
+      "duration": 41.63333333333097,
+      "players": [
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 2498,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 3847.306812999987,
+          "avgMs": 1.5401548490792583,
+          "maxMs": 6.348999999999705,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 21.93,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 5.58
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "claude-opus-5.5",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 2498,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1544.8194670000025,
+          "avgMs": 0.6184225248198569,
+          "maxMs": 1.7289160000000265,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 21.93,
+            "aimedSec": 0.75,
+            "heldSec": 0.58,
+            "longestQuietSec": 0.97
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "seed": "31337-g5",
+      "winner": "gemini-4-hydrogen",
+      "drawReason": null,
+      "duration": 36.4166666666646,
+      "players": [
+        {
+          "name": "claude-opus-5.5",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 1,
+          "calls": 2185,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1370.3096020000157,
+          "avgMs": 0.6271439826087029,
+          "maxMs": 5.516542000001209,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 14.43,
+            "aimedSec": 0.1,
+            "heldSec": 0.05,
+            "longestQuietSec": 0.95
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 0,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 2185,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 3518.041773000019,
+          "avgMs": 1.6100877679633954,
+          "maxMs": 6.109375,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 14.43,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 2.17
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "seed": "31337-g6",
+      "winner": "claude-opus-5.5",
+      "drawReason": null,
+      "duration": 10.716666666666057,
+      "players": [
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 643,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 746.5428479999791,
+          "avgMs": 1.1610308678071215,
+          "maxMs": 6.713958000000275,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0.05,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.05
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "claude-opus-5.5",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 643,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 231.4162169999945,
+          "avgMs": 0.3599008040435373,
+          "maxMs": 1.7206249999999272,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 0.05,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 0.03
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "seed": "31337-g7",
+      "winner": "gemini-4-hydrogen",
+      "drawReason": null,
+      "duration": 20.466666666665503,
+      "players": [
+        {
+          "name": "claude-opus-5.5",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1228,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 546.5412710000237,
+          "avgMs": 0.4450661815961105,
+          "maxMs": 2.9847909999989497,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 7.85,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 0.62
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1228,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1663.3791299999702,
+          "avgMs": 1.3545432654722884,
+          "maxMs": 6.365209000001414,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 7.85,
+            "aimedSec": 0.08,
+            "heldSec": 0.07,
+            "longestQuietSec": 2.55
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "seed": "31337-g8",
+      "winner": "claude-opus-5.5",
+      "drawReason": null,
+      "duration": 12.599999999999284,
+      "players": [
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 756,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1058.4198310000102,
+          "avgMs": 1.4000262314814949,
+          "maxMs": 6.1429169999973965,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 2.75,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 1.45
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "claude-opus-5.5",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 756,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 356.17004299997643,
+          "avgMs": 0.4711243955026143,
+          "maxMs": 2.26129199999923,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 2.75,
+            "aimedSec": 0.03,
+            "heldSec": 0,
+            "longestQuietSec": 0.53
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "seed": "31337-g9",
+      "winner": "claude-opus-5.5",
+      "drawReason": null,
+      "duration": 24.233333333331956,
+      "players": [
+        {
+          "name": "claude-opus-5.5",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1454,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 764.295804999947,
+          "avgMs": 0.5256504848692896,
+          "maxMs": 3.0992500000029395,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 9.53,
+            "aimedSec": 0.12,
+            "heldSec": 0.02,
+            "longestQuietSec": 0.88
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1454,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 2107.966025000016,
+          "avgMs": 1.4497703060522806,
+          "maxMs": 6.393374999999651,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 9.53,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 3.78
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "seed": "31337-g10",
+      "winner": "gemini-4-hydrogen",
+      "drawReason": null,
+      "duration": 6.549999999999628,
+      "players": [
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 0,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 393,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 475.8341519999958,
+          "avgMs": 1.2107739236641115,
+          "maxMs": 6.451333000000886,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "claude-opus-5.5",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 1,
+          "calls": 393,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 169.56603999999425,
+          "avgMs": 0.4314657506361177,
+          "maxMs": 1.7625000000007276,
+          "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "name": "claude-opus-5.5",
+      "kind": "strategy",
+      "hash": "f3a01fcfb1f7e1cff7b173e260396c4bc5826026fbb88790917802d35933e0a2",
+      "wins": 5,
+      "draws": 0,
+      "losses": 5,
+      "seats": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "calls": 10814,
+      "errors": 0,
+      "timeouts": 0,
+      "totalMs": 5702.618145999965,
+      "maxMs": 5.516542000001209,
+      "kills": 5,
+      "deaths": 5,
+      "suicides": 2,
+      "standoff": {
+        "closeSec": 56.94,
+        "aimedSec": 1.04,
+        "heldSec": 0.65,
+        "longestQuietSec": 0.97
+      },
+      "seatCounts": {
+        "0": 5,
+        "1": 5
+      },
+      "avgMs": 0.5273366142038066,
+      "winRate": 0.5,
+      "suicideRate": 0.4
+    },
+    {
+      "name": "gemini-4-hydrogen",
+      "kind": "strategy",
+      "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+      "wins": 5,
+      "draws": 0,
+      "losses": 5,
+      "seats": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "calls": 10814,
+      "errors": 0,
+      "timeouts": 0,
+      "totalMs": 15479.763668999974,
+      "maxMs": 7.200583000000009,
+      "kills": 3,
+      "deaths": 5,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 56.94,
+        "aimedSec": 0.12,
+        "heldSec": 0.07,
+        "longestQuietSec": 5.58
+      },
+      "seatCounts": {
+        "0": 5,
+        "1": 5
+      },
+      "avgMs": 1.431455859903826,
+      "winRate": 0.5,
+      "suicideRate": 0
+    }
+  ]
+}

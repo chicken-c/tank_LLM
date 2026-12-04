@@ -1,0 +1,48 @@
+{"t":1796419954999,"type":"join","text":"chatgpt 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796419955002,"type":"join","text":"claude 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796419955002,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796419955007,"type":"join","text":"deepseek 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796419955010,"type":"join","text":"doubao 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796419955016,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796419955023,"type":"join","text":"gemini 加入对战（席位 6）","round":1,"phase":"countdown"}
+{"t":1796419958045,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796419962297,"type":"kill","text":"deepseek 击毁 doubao","round":1,"phase":"playing"}
+{"t":1796419964736,"type":"kill","text":"claude 被自己的弹片击中","round":1,"phase":"playing"}
+{"t":1796419966542,"type":"kill","text":"gemini 击毁 chatgpt","round":1,"phase":"playing"}
+{"t":1796419970503,"type":"kill","text":"deepseek 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796419976964,"type":"kill","text":"deepseek 击毁 gemini","round":1,"phase":"playing"}
+{"t":1796419976964,"type":"round_end","text":"deepseek 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796419978976,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796419981993,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796419987915,"type":"kill","text":"chatgpt 击毁 gemini","round":2,"phase":"playing"}
+{"t":1796419996797,"type":"kill","text":"claude 击毁 chatgpt","round":2,"phase":"playing"}
+{"t":1796419997333,"type":"kill","text":"deepseek 击毁 doubao","round":2,"phase":"playing"}
+{"t":1796420007744,"type":"kill","text":"deepseek 击毁 claude","round":2,"phase":"playing"}
+{"t":1796420010464,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek","round":2,"phase":"playing"}
+{"t":1796420010464,"type":"round_end","text":"gemini-4-hydrogen 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796420012475,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796420015496,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796420021415,"type":"kill","text":"chatgpt 击毁 gemini","round":3,"phase":"playing"}
+{"t":1796420030295,"type":"kill","text":"claude 击毁 chatgpt","round":3,"phase":"playing"}
+{"t":1796420030827,"type":"kill","text":"deepseek 击毁 doubao","round":3,"phase":"playing"}
+{"t":1796420041243,"type":"kill","text":"deepseek 击毁 claude","round":3,"phase":"playing"}
+{"t":1796420043963,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek","round":3,"phase":"playing"}
+{"t":1796420043963,"type":"round_end","text":"gemini-4-hydrogen 赢得第 3 回合（2 分）","round":3,"phase":"round_over"}
+{"t":1796420045971,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796420048983,"type":"round_start","text":"第 4 回合开始","round":4,"phase":"playing"}
+{"t":1796420054915,"type":"kill","text":"chatgpt 击毁 gemini","round":4,"phase":"playing"}
+{"t":1796420063794,"type":"kill","text":"claude 击毁 chatgpt","round":4,"phase":"playing"}
+{"t":1796420064333,"type":"kill","text":"deepseek 击毁 doubao","round":4,"phase":"playing"}
+{"t":1796420068934,"type":"kill","text":"chatgpt 击毁 claude","round":4,"phase":"playing"}
+{"t":1796420072217,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek","round":4,"phase":"playing"}
+{"t":1796420072218,"type":"round_end","text":"gemini-4-hydrogen 赢得第 4 回合（3 分）","round":4,"phase":"round_over"}
+{"t":1796420074217,"type":"countdown","text":"第 5 回合即将开始","round":5,"phase":"countdown"}
+{"t":1796420077241,"type":"round_start","text":"第 5 回合开始","round":5,"phase":"playing"}
+{"t":1796420083163,"type":"kill","text":"chatgpt 击毁 gemini","round":5,"phase":"playing"}
+{"t":1796420092573,"type":"kill","text":"deepseek 击毁 doubao","round":5,"phase":"playing"}
+{"t":1796420093923,"type":"kill","text":"claude 击毁 chatgpt","round":5,"phase":"playing"}
+{"t":1796420100195,"type":"kill","text":"claude 击毁 deepseek","round":5,"phase":"playing"}
+{"t":1796420107827,"type":"kill","text":"claude 击毁 gemini-4-hydrogen","round":5,"phase":"playing"}
+{"t":1796420107827,"type":"round_end","text":"claude 赢得第 5 回合（1 分）","round":5,"phase":"round_over"}
+{"t":1796420109848,"type":"countdown","text":"第 6 回合即将开始","round":6,"phase":"countdown"}
+{"t":1796420112850,"type":"round_start","text":"第 6 回合开始","round":6,"phase":"playing"}

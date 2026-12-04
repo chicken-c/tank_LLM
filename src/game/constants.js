@@ -129,7 +129,7 @@ export function buildOpenSpawns(count) {
   });
 }
 
-/** 按地图风格取出生点：maze 沿用旧版角落/四周；open 集中在中心椭圆上。 */
+/** 按地图风格取出生点：maze 用角落/四周；open 集中在中心椭圆上。 */
 export function spawnsFor(style, count) {
   return style === 'maze'
     ? buildSpawns(Math.max(SPAWNS.length, count))
@@ -144,18 +144,35 @@ export function seatColor(seat) {
 
 export const SPAWN_CLEARANCE = 100; // 出生点禁墙半径
 
-// 地图风格：open = 开阔混战（默认），maze = 递归分割迷宫（旧版）
-export const MAP_STYLES = ['open', 'maze'];
-export const MAP_STYLE = 'open';
+// 地图风格：
+//   maze  递归分割迷宫 + 角落出生点（默认）
+//   open  开阔混战（镜像短墙掩体 + 中心出生点）
+export const MAP_STYLES = ['maze', 'open'];
+export const MAP_STYLE = 'maze';
 
-// 开阔地图：稀疏短墙作掩体，按两条中线镜像，彼此不相连，不形成房间
+/** 日志/CLI 用的地图风格中文名。 */
+export const MAP_LABELS = {
+  maze: '迷宫（默认）',
+  open: '开阔混战',
+};
+
+// 迷宫风格墙体参数
+export const MAZE_MAP = {
+  minSplitDim: 300, // 区域在切分轴上至少这么长才继续分割
+  splitMargin: 120, // 切分线距离区域两端的最小距离
+  minOtherDim: 200, // 另一轴至少这么长，墙才有意义
+  doorWidth: 110, // 门洞宽度
+  maxDepth: 8,
+};
+
+// 开阔地图：短墙作掩体，按两条中线镜像，彼此不相连，不形成房间
 export const OPEN_MAP = {
-  coverGroups: 3, // 掩体组数，每组镜像成 4 段
-  minLength: 70,
-  maxLength: 150,
-  borderLane: 120, // 掩体离边界的最小距离
+  coverGroups: 10, // 掩体组数，每组镜像成 4 段（最多 40 段）
+  minLength: 50,
+  maxLength: 160,
+  borderLane: 70, // 掩体离边界的最小距离
   centerLane: 45, // 掩体离中线的最小距离（中央十字通道 ≥ 90px）
-  minSpacing: 80, // 掩体之间最小间距，保证坦克可通过
+  minSpacing: 60, // 掩体之间最小间距，保证坦克可通过
 };
 
 export const PHASE = {

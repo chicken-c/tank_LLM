@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-04T21:22:35.414Z",
+  "strategy": {
+    "name": "doubao",
+    "file": "/Users/lkm/Documents/Claude/tank_LLM/strategies/doubao.js",
+    "hash": "fead812d73017900a8bd2c6e066b4083989cdfaacc64daf83377023da7a67029",
+    "bytes": 21150
+  },
+  "opponent": "gemini-4-hydrogen",
+  "opponentFile": "strategies/gemini-4-hydrogen.js",
+  "opponentHash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+  "config": {
+    "games": 2,
+    "baseSeed": "20260101",
+    "fixedMap": false,
+    "roundSeconds": 60,
+    "mapStyle": "maze"
+  },
+  "games": [
+    {
+      "index": 1,
+      "seed": "20260101-g1",
+      "winner": "gemini-4-hydrogen",
+      "drawReason": null,
+      "duration": 8.249999999999531,
+      "players": [
+        {
+          "name": "doubao",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 495,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 424.0232079999978,
+          "avgMs": 0.856612541414137,
+          "maxMs": 5.777457999999996,
+          "hash": "fead812d73017900a8bd2c6e066b4083989cdfaacc64daf83377023da7a67029",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 495,
+          "errors": 0,
+          "timeouts": 2,
+          "totalMs": 985.0587430000007,
+          "avgMs": 1.990017662626264,
+          "maxMs": 11.801375000000007,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "seed": "20260101-g2",
+      "winner": "doubao",
+      "drawReason": null,
+      "duration": 41.366666666664315,
+      "players": [
+        {
+          "name": "gemini-4-hydrogen",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 2482,
+          "errors": 0,
+          "timeouts": 32,
+          "totalMs": 7514.182497000011,
+          "avgMs": 3.027470788477039,
+          "maxMs": 132.64620800000012,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 3.02,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 1.3
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "doubao",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 2482,
+          "errors": 0,
+          "timeouts": 15,
+          "totalMs": 3761.497532000023,
+          "avgMs": 1.5155106897663269,
+          "maxMs": 77.4521249999998,
+          "hash": "fead812d73017900a8bd2c6e066b4083989cdfaacc64daf83377023da7a67029",
+          "standoff": {
+            "closeSec": 3.02,
+            "aimedSec": 0.05,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "name": "doubao",
+      "kind": "strategy",
+      "hash": "fead812d73017900a8bd2c6e066b4083989cdfaacc64daf83377023da7a67029",
+      "wins": 1,
+      "draws": 0,
+      "losses": 1,
+      "seats": [
+        0,
+        1
+      ],
+      "calls": 2977,
+      "errors": 0,
+      "timeouts": 15,
+      "totalMs": 4185.520740000021,
+      "maxMs": 77.4521249999998,
+      "kills": 1,
+      "deaths": 1,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 3.02,
+        "aimedSec": 0.05,
+        "heldSec": 0,
+        "longestQuietSec": 0.52
+      },
+      "seatCounts": {
+        "0": 1,
+        "1": 1
+      },
+      "avgMs": 1.4059525495465304,
+      "winRate": 0.5,
+      "suicideRate": 0
+    },
+    {
+      "name": "gemini-4-hydrogen",
+      "kind": "strategy",
+      "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+      "wins": 1,
+      "draws": 0,
+      "losses": 1,
+      "seats": [
+        1,
+        0
+      ],
+      "calls": 2977,
+      "errors": 0,
+      "timeouts": 34,
+      "totalMs": 8499.241240000012,
+      "maxMs": 132.64620800000012,
+      "kills": 1,
+      "deaths": 1,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 3.02,
+        "aimedSec": 0,
+        "heldSec": 0,
+        "longestQuietSec": 1.3
+      },
+      "seatCounts": {
+        "0": 1,
+        "1": 1
+      },
+      "avgMs": 2.854968505206588,
+      "winRate": 0.5,
+      "suicideRate": 0
+    }
+  ]
+}

@@ -99,7 +99,7 @@ npm run freeze -- --check
 
 ## 规则速览
 
-- 场地 1280×800，默认开阔混战地图（稀疏对称掩体，出生点集中在场地中心一圈；`MAP_STYLE=maze` 可切回递归分割迷宫与角落出生），墙厚 8px，墙不可摧毁。
+- 场地 1280×800，默认**迷宫地图**（递归分割、墙留门洞，四角出生）；`MAP_STYLE=open` 可切到开阔混战图（中心出生）。墙厚 8px，墙不可摧毁。
 - 至少 2 辆坦克，席位不设硬上限：`strategies/*.js` 全部入场，`LAIKA_SEATS` 计入同场人数；可用 `MAX_PLAYERS` 限制。坦克半径 14px，速度 110px/s，转速 150°/s，开火冷却 0.5s。
 - 子弹 320px/s、半径 4px、最多反弹 5 次、一击必杀；0 次反弹不会伤到自己，反弹后可以。
 - 单回合 60s；活到最后得 1 分；超时/同归于尽平局。
@@ -124,7 +124,7 @@ npm run freeze -- --check
 | `STRATEGY_ROSTER` | 空 | 逗号分隔的策略名单；留空扫描 `strategies/*.js` |
 | `LAIKA_SEATS` | 0 | 额外加入几个内置 Laika 机器人 |
 | `MAP_SEED` | tank-trouble | 地图种子 |
-| `MAP_STYLE` | open | 地图风格：`open` 开阔混战 / `maze` 旧版迷宫 |
+| `MAP_STYLE` | maze | 地图风格：`maze` 迷宫 / `open` 开阔混战 |
 | `LOG_DIR` | ./logs | 对局事件 JSONL 目录 |
 
 ---

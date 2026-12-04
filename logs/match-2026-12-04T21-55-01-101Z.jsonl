@@ -1,0 +1,42 @@
+{"t":1796421301124,"type":"join","text":"1-chatgpt 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796421301128,"type":"join","text":"2-claude 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796421301128,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796421301137,"type":"join","text":"3-gemini 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796421301142,"type":"join","text":"4-deepseek 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796421301150,"type":"join","text":"5-doubao 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796421304169,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796421311966,"type":"kill","text":"5-doubao 击毁 1-chatgpt","round":1,"phase":"playing"}
+{"t":1796421313863,"type":"kill","text":"2-claude 击毁 4-deepseek","round":1,"phase":"playing"}
+{"t":1796421322580,"type":"kill","text":"3-gemini 击毁 2-claude","round":1,"phase":"playing"}
+{"t":1796421344353,"type":"kill","text":"5-doubao 击毁 3-gemini","round":1,"phase":"playing"}
+{"t":1796421344353,"type":"round_end","text":"5-doubao 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796421346368,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796421349375,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796421357165,"type":"kill","text":"5-doubao 击毁 1-chatgpt","round":2,"phase":"playing"}
+{"t":1796421359936,"type":"kill","text":"4-deepseek 击毁 3-gemini","round":2,"phase":"playing"}
+{"t":1796421361434,"type":"kill","text":"4-deepseek 被自己的弹片击中","round":2,"phase":"playing"}
+{"t":1796421368164,"type":"kill","text":"5-doubao 击毁 2-claude","round":2,"phase":"playing"}
+{"t":1796421368164,"type":"round_end","text":"5-doubao 赢得第 2 回合（2 分）","round":2,"phase":"round_over"}
+{"t":1796421370174,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796421373197,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796421380990,"type":"kill","text":"5-doubao 击毁 1-chatgpt","round":3,"phase":"playing"}
+{"t":1796421383753,"type":"kill","text":"4-deepseek 击毁 3-gemini","round":3,"phase":"playing"}
+{"t":1796421385250,"type":"kill","text":"4-deepseek 被自己的弹片击中","round":3,"phase":"playing"}
+{"t":1796421391985,"type":"kill","text":"5-doubao 击毁 2-claude","round":3,"phase":"playing"}
+{"t":1796421391985,"type":"round_end","text":"5-doubao 赢得第 3 回合（3 分）","round":3,"phase":"round_over"}
+{"t":1796421393989,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796421397012,"type":"round_start","text":"第 4 回合开始","round":4,"phase":"playing"}
+{"t":1796421404807,"type":"kill","text":"5-doubao 击毁 1-chatgpt","round":4,"phase":"playing"}
+{"t":1796421407566,"type":"kill","text":"4-deepseek 击毁 3-gemini","round":4,"phase":"playing"}
+{"t":1796421409061,"type":"kill","text":"4-deepseek 被自己的弹片击中","round":4,"phase":"playing"}
+{"t":1796421415791,"type":"kill","text":"5-doubao 击毁 2-claude","round":4,"phase":"playing"}
+{"t":1796421415791,"type":"round_end","text":"5-doubao 赢得第 4 回合（4 分）","round":4,"phase":"round_over"}
+{"t":1796421417815,"type":"countdown","text":"第 5 回合即将开始","round":5,"phase":"countdown"}
+{"t":1796421420825,"type":"round_start","text":"第 5 回合开始","round":5,"phase":"playing"}
+{"t":1796421428658,"type":"kill","text":"5-doubao 击毁 1-chatgpt","round":5,"phase":"playing"}
+{"t":1796421428702,"type":"kill","text":"2-claude 击毁 3-gemini","round":5,"phase":"playing"}
+{"t":1796421428702,"type":"kill","text":"2-claude 击毁 4-deepseek","round":5,"phase":"playing"}
+{"t":1796421445616,"type":"kill","text":"5-doubao 被自己的弹片击中","round":5,"phase":"playing"}
+{"t":1796421445616,"type":"round_end","text":"2-claude 赢得第 5 回合（1 分）","round":5,"phase":"round_over"}
+{"t":1796421447629,"type":"countdown","text":"第 6 回合即将开始","round":6,"phase":"countdown"}
+{"t":1796421450642,"type":"round_start","text":"第 6 回合开始","round":6,"phase":"playing"}

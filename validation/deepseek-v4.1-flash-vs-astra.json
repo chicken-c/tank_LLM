@@ -1,0 +1,666 @@
+{
+  "ok": true,
+  "config": {
+    "games": 10,
+    "baseSeed": "20260101",
+    "fixedMap": false,
+    "roundSeconds": 60,
+    "mapStyle": "open"
+  },
+  "games": [
+    {
+      "index": 1,
+      "seed": "20260101-g1",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 5.283333333333033,
+      "players": [
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 317,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 187.08549900000023,
+          "avgMs": 0.5901750757097799,
+          "maxMs": 3.558,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 1.07,
+            "aimedSec": 0.12,
+            "heldSec": 0.08,
+            "longestQuietSec": 0.58
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 317,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 76.30053999999919,
+          "avgMs": 0.24069570977917726,
+          "maxMs": 1.6454169999999948,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 1.07,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.68
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "seed": "20260101-g2",
+      "winner": "gpt-6.2-astra",
+      "drawReason": null,
+      "duration": 10.566666666666066,
+      "players": [
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 634,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 204.37457900000163,
+          "avgMs": 0.32235738012618553,
+          "maxMs": 1.6554590000000076,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 4.48,
+            "aimedSec": 0.05,
+            "heldSec": 0.03,
+            "longestQuietSec": 1.53
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 634,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 434.37899799999934,
+          "avgMs": 0.6851403753943207,
+          "maxMs": 2.2042920000000095,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 4.48,
+            "aimedSec": 0.05,
+            "heldSec": 0,
+            "longestQuietSec": 0.87
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "seed": "20260101-g3",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 4.033333333333104,
+      "players": [
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 242,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 155.42932400000177,
+          "avgMs": 0.6422699338843049,
+          "maxMs": 2.1297080000001642,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 0.18,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 0.15
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 242,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 67.77908599999955,
+          "avgMs": 0.2800788677685932,
+          "maxMs": 1.578457999999955,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 0.18,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.18
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "seed": "20260101-g4",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 7.733333333332894,
+      "players": [
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 464,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 145.03034000000048,
+          "avgMs": 0.3125653879310355,
+          "maxMs": 1.563959000000068,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 2.57,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 0.87
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 464,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 301.30960500000356,
+          "avgMs": 0.6493741487069042,
+          "maxMs": 1.9027080000000751,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 2.57,
+            "aimedSec": 0.08,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "seed": "20260101-g5",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 3.1333333333331552,
+      "players": [
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 188,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 120.02377900000101,
+          "avgMs": 0.6384243563829841,
+          "maxMs": 2.1284590000000208,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 0.9,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 188,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 56.792926999999736,
+          "avgMs": 0.30209003723404115,
+          "maxMs": 1.62824999999998,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 0.9,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.9
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "seed": "20260101-g6",
+      "winner": "gpt-6.2-astra",
+      "drawReason": null,
+      "duration": 4.033333333333104,
+      "players": [
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 242,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 64.95341899999858,
+          "avgMs": 0.2684025578512338,
+          "maxMs": 1.8828330000001188,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 242,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 132.18253900000104,
+          "avgMs": 0.5462088388429795,
+          "maxMs": 2.060709000000088,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 0,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "seed": "20260101-g7",
+      "winner": "gpt-6.2-astra",
+      "drawReason": null,
+      "duration": 6.399999999999636,
+      "players": [
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 384,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 240.0633769999963,
+          "avgMs": 0.6251650442708238,
+          "maxMs": 2.1272919999996702,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 3.8,
+            "aimedSec": 0.12,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 384,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 130.14409599999772,
+          "avgMs": 0.33891691666666074,
+          "maxMs": 1.6066670000000158,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 3.8,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 2.72
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "seed": "20260101-g8",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 5.616666666666347,
+      "players": [
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 337,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 97.34454600000618,
+          "avgMs": 0.28885621958458807,
+          "maxMs": 1.6926669999998012,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 0.98,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.5
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 337,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 216.65658399999757,
+          "avgMs": 0.6428978753709127,
+          "maxMs": 2.2361249999999018,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 0.98,
+            "aimedSec": 0.03,
+            "heldSec": 0,
+            "longestQuietSec": 0.35
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "seed": "20260101-g9",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 3.5833333333331296,
+      "players": [
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 215,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 126.39175499999828,
+          "avgMs": 0.5878686279069688,
+          "maxMs": 1.8012499999999818,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 1.45,
+            "aimedSec": 0.05,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 215,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 58.68321900000683,
+          "avgMs": 0.27294520465119454,
+          "maxMs": 1.3935410000003685,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 1.45,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 1.45
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "seed": "20260101-g10",
+      "winner": "deepseek-v4.1-flash",
+      "drawReason": null,
+      "duration": 3.433333333333138,
+      "players": [
+        {
+          "name": "gpt-6.2-astra",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 206,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 57.436582999999246,
+          "avgMs": 0.27881836407766625,
+          "maxMs": 1.5727080000001479,
+          "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+          "standoff": {
+            "closeSec": 1.08,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 1
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "deepseek-v4.1-flash",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 206,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 129.0865509999976,
+          "avgMs": 0.626633742718435,
+          "maxMs": 1.9741670000003069,
+          "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+          "standoff": {
+            "closeSec": 1.08,
+            "aimedSec": 0.03,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "name": "deepseek-v4.1-flash",
+      "kind": "strategy",
+      "hash": "689efd7e5c27983fcb6bfaf8e88adcd9729a4b359842befba6b48a665ff9298c",
+      "wins": 7,
+      "draws": 0,
+      "losses": 3,
+      "seats": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "calls": 3229,
+      "errors": 0,
+      "timeouts": 0,
+      "totalMs": 2042.6080109999968,
+      "maxMs": 3.558,
+      "kills": 7,
+      "deaths": 3,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 16.51,
+        "aimedSec": 0.52,
+        "heldSec": 0.08,
+        "longestQuietSec": 0.87
+      },
+      "seatCounts": {
+        "0": 5,
+        "1": 5
+      },
+      "avgMs": 0.6325822270052638,
+      "winRate": 0.7,
+      "suicideRate": 0
+    },
+    {
+      "name": "gpt-6.2-astra",
+      "kind": "strategy",
+      "hash": "4c6729f6b6322cb18559e4f0de3bcc94889f3747c1e17a0a8a7fac4b15721654",
+      "wins": 3,
+      "draws": 0,
+      "losses": 7,
+      "seats": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "calls": 3229,
+      "errors": 0,
+      "timeouts": 0,
+      "totalMs": 958.8393350000091,
+      "maxMs": 1.8828330000001188,
+      "kills": 3,
+      "deaths": 7,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 16.51,
+        "aimedSec": 0.07,
+        "heldSec": 0.03,
+        "longestQuietSec": 2.72
+      },
+      "seatCounts": {
+        "0": 5,
+        "1": 5
+      },
+      "avgMs": 0.2969462170950787,
+      "winRate": 0.3,
+      "suicideRate": 0
+    }
+  ]
+}

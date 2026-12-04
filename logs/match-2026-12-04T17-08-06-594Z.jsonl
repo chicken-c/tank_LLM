@@ -1,0 +1,13 @@
+{"t":1796404086618,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796404086626,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796404086627,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796404086630,"type":"join","text":"gpt-6.2-astra 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796404089659,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796404099060,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}
+{"t":1796404099500,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796404099505,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796404100135,"type":"system","text":"对局已暂停","round":1,"phase":"countdown"}
+{"t":1796404100853,"type":"system","text":"对局已继续","round":1,"phase":"countdown"}
+{"t":1796404103254,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796404119843,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796404124838,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}

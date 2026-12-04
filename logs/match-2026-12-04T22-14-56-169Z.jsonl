@@ -1,0 +1,27 @@
+{"t":1796422496192,"type":"join","text":"1-gemini 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796422496196,"type":"join","text":"2-deepseek 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796422496196,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796422496199,"type":"join","text":"3-claude 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796422496202,"type":"join","text":"4-doubao 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796422496204,"type":"join","text":"5-chatgpt 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796422496207,"type":"join","text":"gpt6.1-sol 加入对战（席位 6）","round":1,"phase":"countdown"}
+{"t":1796422499226,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796422501582,"type":"kill","text":"3-claude 击毁 4-doubao","round":1,"phase":"playing"}
+{"t":1796422509519,"type":"kill","text":"5-chatgpt 击毁 2-deepseek","round":1,"phase":"playing"}
+{"t":1796422513822,"type":"kill","text":"3-claude 击毁 5-chatgpt","round":1,"phase":"playing"}
+{"t":1796422522121,"type":"kill","text":"1-gemini 击毁 gpt6.1-sol","round":1,"phase":"playing"}
+{"t":1796422528550,"type":"kill","text":"3-claude 击毁 1-gemini","round":1,"phase":"playing"}
+{"t":1796422528550,"type":"round_end","text":"3-claude 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796422530560,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796422533589,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796422536083,"type":"kill","text":"3-claude 击毁 4-doubao","round":2,"phase":"playing"}
+{"t":1796422537825,"type":"kill","text":"5-chatgpt 击毁 2-deepseek","round":2,"phase":"playing"}
+{"t":1796422539261,"type":"kill","text":"gpt6.1-sol 击毁 1-gemini","round":2,"phase":"playing"}
+{"t":1796422553470,"type":"kill","text":"3-claude 击毁 gpt6.1-sol","round":2,"phase":"playing"}
+{"t":1796422555468,"type":"kill","text":"3-claude 被自己的弹片击中","round":2,"phase":"playing"}
+{"t":1796422555468,"type":"round_end","text":"5-chatgpt 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796422557490,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796422560492,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796422562866,"type":"kill","text":"3-claude 击毁 4-doubao","round":3,"phase":"playing"}
+{"t":1796422570775,"type":"kill","text":"5-chatgpt 击毁 2-deepseek","round":3,"phase":"playing"}
+{"t":1796422577933,"type":"kill","text":"3-claude 击毁 5-chatgpt","round":3,"phase":"playing"}

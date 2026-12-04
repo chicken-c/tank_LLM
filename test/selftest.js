@@ -17,6 +17,7 @@ import {
   buildOpenSpawns,
   buildSpawns,
   seatColor,
+  spawnsFor,
 } from '../src/game/constants.js';
 import {
   borderWalls,
@@ -164,6 +165,7 @@ test('开阔地图可复现、四向镜像、掩体互不相连', () => {
   const borderSet = new Set(borderWalls().map((w) => w.join(',')));
   for (const border of borderWalls()) assert.ok(a.some((w) => w.join(',') === border.join(',')));
   const cover = a.filter((w) => !borderSet.has(w.join(',')));
+  // 默认出生点下应放满上限组数；整图重试保证这点
   assert.equal(cover.length, OPEN_MAP.coverGroups * 4);
   const keys = new Set(cover.map((w) => w.join(',')));
   for (const [x1, y1, x2, y2] of cover) {
@@ -173,11 +175,26 @@ test('开阔地图可复现、四向镜像、掩体互不相连', () => {
     // 左右镜像存在
     const mx = [1280 - x2, y1, 1280 - x1, y2].join(',');
     assert.ok(keys.has(mx), `缺少镜像掩体 ${mx}`);
+    // 上下镜像存在
+    const my = [x1, 800 - y2, x2, 800 - y1].join(',');
+    assert.ok(keys.has(my), `缺少上下镜像掩体 ${my}`);
   }
   for (let i = 0; i < cover.length; i++) {
     for (let j = i + 1; j < cover.length; j++) {
       const d = segmentDistance(cover[i], cover[j]);
       assert.ok(d >= OPEN_MAP.minSpacing, `掩体间距 ${d} 过小`);
+    }
+  }
+});
+
+test('开阔地图密度：各席位组合都明显多于此前的 3 组，且不超过上限', () => {
+  for (const n of [2, 3, 4, 5, 8]) {
+    for (const seed of ['selftest', 'tank-trouble', 'abc', 'x', 'y', 'z']) {
+      const walls = generateOpenWalls({ seed, spawns: buildOpenSpawns(n) });
+      const groups = (walls.length - 4) / 4;
+      assert.ok(Number.isInteger(groups), '掩体段数必须是 4 的倍数（镜像成组）');
+      assert.ok(groups <= OPEN_MAP.coverGroups, `${n} 人 ${seed}：${groups} 组超过上限`);
+      assert.ok(groups >= 6, `${n} 人 ${seed}：只有 ${groups} 组，地图仍然太空`);
     }
   }
 });
@@ -220,15 +237,42 @@ test('开阔地图出生点集中在中心椭圆上并朝向中心', () => {
   }
 });
 
-test('引擎默认开阔地图，maze 风格与旧版迷宫一致', () => {
-  assert.equal(MAP_STYLE, 'open');
-  const open = new GameEngine({ seed: 'selftest', autoStart: false });
+test('引擎默认迷宫（角落出生）；open 风格保持开阔图', () => {
+  assert.equal(MAP_STYLE, 'maze');
+  const def = new GameEngine({ seed: 'selftest', autoStart: false });
+  assert.equal(def.mapStyle, 'maze');
+  assert.deepEqual(def.spawns, SPAWNS, '默认出生点必须是角落 P0/P1/P2');
+  assert.deepEqual(def.walls, generateWalls({ seed: 'selftest', spawns: SPAWNS }));
+
+  const open = new GameEngine({ seed: 'selftest', autoStart: false, mapStyle: 'open' });
   assert.equal(open.mapStyle, 'open');
   assert.deepEqual(open.spawns, buildOpenSpawns(open.maxPlayers));
   assert.deepEqual(open.walls, generateOpenWalls({ seed: 'selftest', spawns: open.spawns }));
-  const maze = new GameEngine({ seed: 'selftest', autoStart: false, mapStyle: 'maze' });
-  assert.deepEqual(maze.spawns, SPAWNS);
-  assert.deepEqual(maze.walls, generateWalls({ seed: 'selftest', spawns: SPAWNS }));
+});
+
+test('迷宫地图：各席位角落出生点无墙且互相可达（2–8 席）', () => {
+  for (const n of [2, 3, 4, 5, 6, 8]) {
+    const spawns = spawnsFor('maze', n);
+    for (const seed of ['selftest', 'tank-trouble', 'abc']) {
+      const walls = generateWalls({ seed, spawns });
+      const nav = buildNavGrid(walls);
+      for (const sp of spawns) {
+        for (const wall of walls.slice(4)) {
+          assert.ok(
+            pointSegmentDistance(sp.x, sp.y, ...wall) >= 99.5,
+            `${n} 人 ${seed}：出生点被墙压到`,
+          );
+        }
+        for (const other of spawns) {
+          if (other === sp) continue;
+          assert.ok(
+            findNavPath(nav, sp.x, sp.y, other.x, other.y),
+            `${n} 人 ${seed}：出生点之间不可达`,
+          );
+        }
+      }
+    }
+  }
 });
 
 test('席位配色在 8 席内互不重复', () => {

@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
-import { DT, TICK_HZ } from './game/constants.js';
+import { DT, MAP_LABELS, TICK_HZ } from './game/constants.js';
 import { GameEngine } from './game/engine.js';
 import { listStrategyFiles, loadStrategyFile } from './strategy/loader.js';
 import { buildSpectatorSnapshot } from './views.js';
@@ -308,7 +308,7 @@ server.listen(config.port, config.host, () => {
   console.log(`  观战页面  http://${shown}:${config.port}`);
   console.log(`  参赛者    ${engine.activeCount()} 人（${TICK_HZ}Hz 决策）`);
   console.log(`  规则      先到 ${config.scoreToWin} 分获胜，单回合 ${config.roundSeconds}s`);
-  console.log(`  地图      ${config.mapStyle === 'maze' ? '迷宫（MAP_STYLE=maze）' : '开阔混战（MAP_STYLE=open）'}`);
+  console.log(`  地图      ${MAP_LABELS[config.mapStyle] ?? config.mapStyle}`);
   console.log('');
 });
 

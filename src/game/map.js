@@ -1,10 +1,11 @@
 // 地图生成与几何工具。
-// 默认为开阔混战地图（稀疏镜像掩体）；maze 风格由“递归分割”生成：每次沿较长轴切一刀并留门洞。
+// 默认 maze：递归分割迷宫 + 角落出生点；open 为开阔混战（镜像短墙掩体 + 中心出生点）。
 // 墙用中心线段 [x1,y1,x2,y2] 表示，碰撞时按半厚 4px 计算。
 import {
   ARENA,
   MAP_STYLE,
   MAP_STYLES,
+  MAZE_MAP,
   OPEN_MAP,
   SPAWN_CLEARANCE,
   SPAWNS,
@@ -12,12 +13,10 @@ import {
   WALL_HALF,
 } from './constants.js';
 
-const MIN_SPLIT_DIM = 300; // 区域在切分轴上至少这么长才继续分割
-const SPLIT_MARGIN = 120; // 切分线距离区域两端的最小距离
-const MIN_OTHER_DIM = 200; // 另一轴至少这么长，墙才有意义
-const DOOR_WIDTH = 110; // 门洞宽度
+const { minSplitDim: MIN_SPLIT_DIM, splitMargin: SPLIT_MARGIN, minOtherDim: MIN_OTHER_DIM } =
+  MAZE_MAP;
+const { doorWidth: DOOR_WIDTH, maxDepth: MAX_DEPTH } = MAZE_MAP;
 const MIN_WALL_PIECE = 30; // 修剪后短于此长度的墙段直接丢弃
-const MAX_DEPTH = 8;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -51,6 +50,8 @@ export function borderWalls() {
 
 /**
  * 生成地图墙体。相同 seed 生成相同地图。
+ * 递归分割偶尔会把某个出生点封进封闭房间（出生点的禁墙椭圆把门洞吃掉），
+ * 此时用同一 rng 续跑下一张图，直到所有出生点互相可达；仍由 seed 唯一决定。
  * @param {{seed?: string, clearance?: number, spawns?: {x: number, y: number}[]}} [options]
  * @returns {number[][]} 墙线段数组
  */
@@ -60,50 +61,67 @@ export function generateWalls(options = {}) {
   const rng = mulberry32(hashSeed(String(seed)));
   const spawns = Array.isArray(options.spawns) && options.spawns.length > 0 ? options.spawns : SPAWNS;
   const keepouts = spawns.map((s) => ({ x: s.x, y: s.y, r: clearance }));
-  const walls = borderWalls();
 
-  function addWall(x1, y1, x2, y2) {
-    // 统一方向，便于修剪
-    if (x1 > x2) [x1, x2] = [x2, x1];
-    if (y1 > y2) [y1, y2] = [y2, y1];
-    for (const piece of subtractKeepouts([x1, y1, x2, y2], keepouts)) {
-      walls.push(piece);
+  let best = null;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const walls = borderWalls();
+
+    function addWall(x1, y1, x2, y2) {
+      // 统一方向，便于修剪
+      if (x1 > x2) [x1, x2] = [x2, x1];
+      if (y1 > y2) [y1, y2] = [y2, y1];
+      for (const piece of subtractKeepouts([x1, y1, x2, y2], keepouts)) {
+        walls.push(piece);
+      }
     }
-  }
 
-  function divide(x, y, w, h, depth) {
-    if (depth >= MAX_DEPTH) return;
-    const vertical = w >= h;
-    const splitDim = vertical ? w : h;
-    const otherDim = vertical ? h : w;
-    if (splitDim < MIN_SPLIT_DIM || otherDim < MIN_OTHER_DIM) return;
+    function divide(x, y, w, h, depth) {
+      if (depth >= MAX_DEPTH) return;
+      const vertical = w >= h;
+      const splitDim = vertical ? w : h;
+      const otherDim = vertical ? h : w;
+      if (splitDim < MIN_SPLIT_DIM || otherDim < MIN_OTHER_DIM) return;
 
-    const gap = Math.min(DOOR_WIDTH, otherDim - 90);
-    const gapMargin = gap / 2 + 45;
+      const gap = Math.min(DOOR_WIDTH, otherDim - 90);
+      const gapMargin = gap / 2 + 45;
 
-    if (vertical) {
-      const xSplit = Math.round(x + SPLIT_MARGIN + rng() * (w - 2 * SPLIT_MARGIN));
-      const gapCenter = y + gapMargin + rng() * (h - 2 * gapMargin);
-      const gapStart = gapCenter - gap / 2;
-      const gapEnd = gapCenter + gap / 2;
-      addWall(xSplit, y, xSplit, gapStart);
-      addWall(xSplit, gapEnd, xSplit, y + h);
-      divide(x, y, xSplit - x, h, depth + 1);
-      divide(xSplit, y, x + w - xSplit, h, depth + 1);
-    } else {
-      const ySplit = Math.round(y + SPLIT_MARGIN + rng() * (h - 2 * SPLIT_MARGIN));
-      const gapCenter = x + gapMargin + rng() * (w - 2 * gapMargin);
-      const gapStart = gapCenter - gap / 2;
-      const gapEnd = gapCenter + gap / 2;
-      addWall(x, ySplit, gapStart, ySplit);
-      addWall(gapEnd, ySplit, x + w, ySplit);
-      divide(x, y, w, ySplit - y, depth + 1);
-      divide(x, ySplit, w, y + h - ySplit, depth + 1);
+      if (vertical) {
+        const xSplit = Math.round(x + SPLIT_MARGIN + rng() * (w - 2 * SPLIT_MARGIN));
+        const gapCenter = y + gapMargin + rng() * (h - 2 * gapMargin);
+        const gapStart = gapCenter - gap / 2;
+        const gapEnd = gapCenter + gap / 2;
+        addWall(xSplit, y, xSplit, gapStart);
+        addWall(xSplit, gapEnd, xSplit, y + h);
+        divide(x, y, xSplit - x, h, depth + 1);
+        divide(xSplit, y, x + w - xSplit, h, depth + 1);
+      } else {
+        const ySplit = Math.round(y + SPLIT_MARGIN + rng() * (h - 2 * SPLIT_MARGIN));
+        const gapCenter = x + gapMargin + rng() * (w - 2 * gapMargin);
+        const gapStart = gapCenter - gap / 2;
+        const gapEnd = gapCenter + gap / 2;
+        addWall(x, ySplit, gapStart, ySplit);
+        addWall(gapEnd, ySplit, x + w, ySplit);
+        divide(x, y, w, ySplit - y, depth + 1);
+        divide(x, ySplit, w, y + h - ySplit, depth + 1);
+      }
     }
-  }
 
-  divide(0, 0, ARENA.width, ARENA.height, 0);
-  return walls;
+    divide(0, 0, ARENA.width, ARENA.height, 0);
+    if (!best) best = walls;
+    const nav = buildNavGrid(walls);
+    if (allSpawnsReachable(nav, spawns)) return walls;
+  }
+  // 极端情况下退回第一张（保证确定性，不无限循环）
+  return best;
+}
+
+/** 所有出生点是否落在同一连通区域内。 */
+function allSpawnsReachable(nav, spawns) {
+  const first = spawns[0];
+  for (let i = 1; i < spawns.length; i++) {
+    if (!findNavPath(nav, first.x, first.y, spawns[i].x, spawns[i].y)) return false;
+  }
+  return true;
 }
 
 /** 轴对齐线段间最短距离（相交为 0）。 */
@@ -147,32 +165,41 @@ export function generateOpenWalls(options = {}) {
   const { minLength, maxLength, borderLane, centerLane, minSpacing, coverGroups } = OPEN_MAP;
   const cx = ARENA.width / 2;
   const cy = ARENA.height / 2;
-  const cover = [];
 
-  for (let attempt = 0, groups = 0; groups < coverGroups && attempt < 400; attempt++) {
-    const len = Math.round(minLength + rng() * (maxLength - minLength));
-    const horizontal = rng() < 0.5;
-    const w = horizontal ? len : 0;
-    const h = horizontal ? 0 : len;
-    const maxX = cx - centerLane - w;
-    const maxY = cy - centerLane - h;
-    const x = Math.round(borderLane + rng() * Math.max(0, maxX - borderLane));
-    const y = Math.round(borderLane + rng() * Math.max(0, maxY - borderLane));
-    if (x > maxX || y > maxY) continue;
+  // 单次放置常常凑不满组数：放不满就整图重来（rng 连续推进，结果仍由 seed 唯一决定）。
+  let cover = [];
+  for (let round = 0; round < 40; round++) {
+    const attempt = [];
+    for (let propose = 0, groups = 0; groups < coverGroups && propose < 600; propose++) {
+      const len = Math.round(minLength + rng() * (maxLength - minLength));
+      const horizontal = rng() < 0.5;
+      const w = horizontal ? len : 0;
+      const h = horizontal ? 0 : len;
+      const maxX = cx - centerLane - w;
+      const maxY = cy - centerLane - h;
+      const x = Math.round(borderLane + rng() * Math.max(0, maxX - borderLane));
+      const y = Math.round(borderLane + rng() * Math.max(0, maxY - borderLane));
+      if (x > maxX || y > maxY) continue;
 
-    const group = mirrorGroup([x, y, x + w, y + h]);
-    const nearSpawn = group.some((s) =>
-      spawns.some((sp) => pointSegmentDistance(sp.x, sp.y, ...s) < clearance),
-    );
-    if (nearSpawn) continue;
-    if (group.some((s) => cover.some((c) => segmentDistance(s, c) < minSpacing))) continue;
-    cover.push(...group);
-    groups += 1;
+      const group = mirrorGroup([x, y, x + w, y + h]);
+      const nearSpawn = group.some((s) =>
+        spawns.some((sp) => pointSegmentDistance(sp.x, sp.y, ...s) < clearance),
+      );
+      if (nearSpawn) continue;
+      if (group.some((s) => attempt.some((c) => segmentDistance(s, c) < minSpacing))) continue;
+      attempt.push(...group);
+      groups += 1;
+    }
+    if (attempt.length > cover.length) cover = attempt;
+    if (cover.length / 4 >= coverGroups) break;
   }
   return [...borderWalls(), ...cover];
 }
 
-/** 按风格生成地图；未知风格回退到默认。 */
+/**
+ * 按风格生成地图；未知风格回退到默认。
+ * maze 用递归分割迷宫，open 用镜像短墙掩体。
+ */
 export function generateMap(options = {}) {
   const style = MAP_STYLES.includes(options.style) ? options.style : MAP_STYLE;
   return style === 'maze' ? generateWalls(options) : generateOpenWalls(options);

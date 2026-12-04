@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../src/config.js';
+import { MAP_LABELS } from '../src/game/constants.js';
 import { runSeries } from '../src/strategy/arena.js';
 import {
   parseArgs,
@@ -58,7 +59,7 @@ console.log(`文件    ${file}`);
 console.log(`哈希    ${strategy.hash}`);
 console.log(`局数    ${games}（1 局 = 1 回合，每局交换出生位）`);
 console.log(`种子    ${seed}${fixedMap ? '（所有局使用同一张图）' : '（每局换图）'}`);
-console.log(`地图    ${config.mapStyle === 'maze' ? '迷宫（maze）' : '开阔混战（open）'}`);
+console.log(`地图    ${MAP_LABELS[config.mapStyle] ?? config.mapStyle}`);
 console.log('');
 
 const result = runSeries({

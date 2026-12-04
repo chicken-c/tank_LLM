@@ -1,0 +1,26 @@
+{"t":1796413126932,"type":"join","text":"claude-opus-5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796413126936,"type":"join","text":"deepseek-v4.1-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796413126936,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796413126942,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796413126946,"type":"join","text":"gpt-6.2-astra 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796413129970,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796413134550,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-v4.1-flash","round":1,"phase":"playing"}
+{"t":1796413135894,"type":"kill","text":"claude-opus-5.5 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796413138486,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796413138493,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796413141499,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796413146077,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-v4.1-flash","round":1,"phase":"playing"}
+{"t":1796413172967,"type":"kill","text":"claude-opus-5.5 被自己的弹片击中","round":1,"phase":"playing"}
+{"t":1796413192154,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796413192154,"type":"round_end","text":"gemini-4-hydrogen 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796413194170,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796413197180,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796413201767,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-v4.1-flash","round":2,"phase":"playing"}
+{"t":1796413211064,"type":"kill","text":"gemini-4-hydrogen 击毁 claude-opus-5.5","round":2,"phase":"playing"}
+{"t":1796413223913,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}
+{"t":1796413223915,"type":"round_end","text":"gpt-6.2-astra 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796413225926,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796413228938,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796413233506,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-v4.1-flash","round":3,"phase":"playing"}
+{"t":1796413260390,"type":"kill","text":"claude-opus-5.5 被自己的弹片击中","round":3,"phase":"playing"}
+{"t":1796413264487,"type":"system","text":"对局已暂停","round":3,"phase":"playing"}

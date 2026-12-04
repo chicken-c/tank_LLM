@@ -1,0 +1,13 @@
+{"t":1796420744581,"type":"join","text":"chatgpt 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796420744584,"type":"join","text":"claude 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796420744584,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796420744589,"type":"join","text":"deepseek 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796420744592,"type":"join","text":"doubao 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796420744599,"type":"join","text":"gemini 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796420744602,"type":"join","text":"grok-4.7 加入对战（席位 6）","round":1,"phase":"countdown"}
+{"t":1796420747625,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796420748177,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":1,"phase":"playing"}
+{"t":1796420749601,"type":"kill","text":"chatgpt 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796420754970,"type":"kill","text":"deepseek 击毁 doubao","round":1,"phase":"playing"}
+{"t":1796420755038,"type":"kill","text":"deepseek 被自己的弹片击中","round":1,"phase":"playing"}
+{"t":1796420756237,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}

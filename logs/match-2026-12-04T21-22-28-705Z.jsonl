@@ -1,0 +1,21 @@
+{"t":1796419348743,"type":"join","text":"claude-opus-5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796419348747,"type":"join","text":"deepseek-v4.1-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796419348748,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796419348754,"type":"join","text":"doubao 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796419348763,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796419348766,"type":"join","text":"gpt-6.2-astra 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796419351795,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796419360222,"type":"kill","text":"claude-opus-5.5 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796419360900,"type":"kill","text":"deepseek-v4.1-flash 击毁 doubao","round":1,"phase":"playing"}
+{"t":1796419364289,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-v4.1-flash","round":1,"phase":"playing"}
+{"t":1796419381131,"type":"kill","text":"claude-opus-5.5 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796419381132,"type":"round_end","text":"claude-opus-5.5 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796419383144,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796419386153,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796419395267,"type":"kill","text":"deepseek-v4.1-flash 击毁 doubao","round":2,"phase":"playing"}
+{"t":1796419396681,"type":"kill","text":"claude-opus-5.5 击毁 gpt-6.2-astra","round":2,"phase":"playing"}
+{"t":1796419402444,"type":"kill","text":"deepseek-v4.1-flash 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}
+{"t":1796419409983,"type":"kill","text":"deepseek-v4.1-flash 击毁 claude-opus-5.5","round":2,"phase":"playing"}
+{"t":1796419409983,"type":"round_end","text":"deepseek-v4.1-flash 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796419411997,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796419415012,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
