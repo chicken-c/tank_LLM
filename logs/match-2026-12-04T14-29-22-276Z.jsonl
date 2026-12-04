@@ -1,0 +1,26 @@
+{"t":1796394562289,"type":"join","text":"deepseek-1 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796394562290,"type":"join","text":"example 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796394562290,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796394562290,"type":"join","text":"Laika-1 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796394565315,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796394567084,"type":"kill","text":"deepseek-1 击毁 Laika-1","round":1,"phase":"playing"}
+{"t":1796394594123,"type":"kill","text":"deepseek-1 击毁 example","round":1,"phase":"playing"}
+{"t":1796394594123,"type":"round_end","text":"deepseek-1 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796394596140,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796394599153,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796394600913,"type":"kill","text":"deepseek-1 击毁 Laika-1","round":2,"phase":"playing"}
+{"t":1796394632134,"type":"kill","text":"deepseek-1 击毁 example","round":2,"phase":"playing"}
+{"t":1796394632135,"type":"round_end","text":"deepseek-1 赢得第 2 回合（2 分）","round":2,"phase":"round_over"}
+{"t":1796394634142,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796394637163,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796394638941,"type":"kill","text":"deepseek-1 击毁 Laika-1","round":3,"phase":"playing"}
+{"t":1796394671248,"type":"kill","text":"deepseek-1 击毁 example","round":3,"phase":"playing"}
+{"t":1796394671248,"type":"round_end","text":"deepseek-1 赢得第 3 回合（3 分）","round":3,"phase":"round_over"}
+{"t":1796394673260,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796394676290,"type":"round_start","text":"第 4 回合开始","round":4,"phase":"playing"}
+{"t":1796394678050,"type":"kill","text":"deepseek-1 击毁 Laika-1","round":4,"phase":"playing"}
+{"t":1796394698965,"type":"kill","text":"deepseek-1 击毁 example","round":4,"phase":"playing"}
+{"t":1796394698965,"type":"round_end","text":"deepseek-1 赢得第 4 回合（4 分）","round":4,"phase":"round_over"}
+{"t":1796394700427,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796394700432,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796394701619,"type":"system","text":"对局已暂停","round":1,"phase":"countdown"}

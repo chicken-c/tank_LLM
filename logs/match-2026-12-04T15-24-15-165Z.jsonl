@@ -1,0 +1,21 @@
+{"t":1796397855178,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796397855182,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796397855182,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796397855185,"type":"join","text":"gpt6.1-sol 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796397855188,"type":"join","text":"grok-4.7 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796397858209,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796397882945,"type":"kill","text":"gemini-4-hydrogen 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796397886070,"type":"kill","text":"deepseek-flash 击毁 gpt6.1-sol","round":1,"phase":"playing"}
+{"t":1796397918238,"type":"round_end","text":"第 1 回合超时，平局","round":1,"phase":"round_over"}
+{"t":1796397920243,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796397921951,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796397921959,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796397924977,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796397936380,"type":"kill","text":"deepseek-flash 击毁 gpt6.1-sol","round":1,"phase":"playing"}
+{"t":1796397971582,"type":"kill","text":"gemini-4-hydrogen 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796397978627,"type":"kill","text":"deepseek-flash 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796397978627,"type":"round_end","text":"deepseek-flash 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796397980623,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796397983638,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796398000150,"type":"kill","text":"deepseek-flash 击毁 gpt6.1-sol","round":2,"phase":"playing"}
+{"t":1796398006452,"type":"kill","text":"gemini-4-hydrogen 击毁 grok-4.7","round":2,"phase":"playing"}

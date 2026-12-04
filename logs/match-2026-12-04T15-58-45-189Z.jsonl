@@ -1,0 +1,9 @@
+{"t":1796399925196,"type":"join","text":"claude-opus5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796399925201,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796399925202,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796399925205,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796399925206,"type":"join","text":"gpt-6.2-astra 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796399925208,"type":"join","text":"grok-4.7 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796399928240,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796399937153,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796399940791,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}

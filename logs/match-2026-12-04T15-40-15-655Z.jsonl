@@ -1,0 +1,11 @@
+{"t":1796398815665,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796398815668,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796398815668,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796398815669,"type":"join","text":"gpt-6.2-astra 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796398815671,"type":"join","text":"gpt6.1-sol 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796398815673,"type":"join","text":"grok-4.7 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796398815673,"type":"join","text":"Laika-1 加入对战（席位 6）","round":1,"phase":"countdown"}
+{"t":1796398818701,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796398820117,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":1,"phase":"playing"}
+{"t":1796398821612,"type":"kill","text":"grok-4.7 击毁 gpt6.1-sol","round":1,"phase":"playing"}
+{"t":1796398828124,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":1,"phase":"playing"}

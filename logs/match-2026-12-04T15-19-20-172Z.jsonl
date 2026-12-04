@@ -1,0 +1,9 @@
+{"t":1796397560183,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796397560186,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796397560186,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796397560188,"type":"join","text":"gpt6.1-sol 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796397560189,"type":"join","text":"grok-4.7 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796397563220,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796397563367,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}
+{"t":1796397563515,"type":"system","text":"对局已继续","round":1,"phase":"playing"}
+{"t":1796397571178,"type":"kill","text":"grok-4.7 被自己的弹片击中","round":1,"phase":"playing"}

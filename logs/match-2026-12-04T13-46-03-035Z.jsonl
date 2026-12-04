@@ -1,0 +1,11 @@
+{"t":1796391963041,"type":"join","text":"example 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796391963041,"type":"join","text":"Laika-1 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796391963042,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796391966065,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796391982560,"type":"kill","text":"example 击毁 Laika-1","round":1,"phase":"playing"}
+{"t":1796391982560,"type":"round_end","text":"example 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796391984590,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796391986658,"type":"system","text":"对局已暂停","round":2,"phase":"countdown"}
+{"t":1796391987152,"type":"system","text":"对局已继续","round":2,"phase":"countdown"}
+{"t":1796391988093,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796391996236,"type":"system","text":"对局已暂停","round":2,"phase":"playing"}

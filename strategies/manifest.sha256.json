@@ -1,0 +1,31 @@
+{
+  "frozenAt": "2026-12-04T15:38:07.738Z",
+  "note": "策略冻结清单。验证后只允许修 bug，不允许提升策略性能；改动需重新验证并记录原因。",
+  "strategies": {
+    "deepseek-flash": {
+      "file": "strategies/deepseek-flash.js",
+      "sha256": "01931f9afae20ccc0813ea256e15075f105d6fb131fd536532c23ea058e4f6ed",
+      "bytes": 40682
+    },
+    "gemini-4-hydrogen": {
+      "file": "strategies/gemini-4-hydrogen.js",
+      "sha256": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+      "bytes": 39041
+    },
+    "gpt-6.2-astra": {
+      "file": "strategies/gpt-6.2-astra.js",
+      "sha256": "b29337b64faf51a710814381255ec46424251865cbb6798870f37fcfb60b6c0a",
+      "bytes": 8345
+    },
+    "gpt6.1-sol": {
+      "file": "strategies/gpt6.1-sol.js",
+      "sha256": "e6033f628a4d96f73372882c5b492a42e99d8b5274d51af15f3c1eb1caffa55e",
+      "bytes": 18832
+    },
+    "grok-4.7": {
+      "file": "strategies/grok-4.7.js",
+      "sha256": "03083c0d4409713df1c67e46563ea8fc798d06bbd2aa9f46dbea19de764079e5",
+      "bytes": 33805
+    }
+  }
+}

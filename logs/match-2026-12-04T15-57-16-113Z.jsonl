@@ -1,0 +1,23 @@
+{"t":1796399836120,"type":"join","text":"claude-opus5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796399836126,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796399836127,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796399836130,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796399836131,"type":"join","text":"gpt-6.2-astra 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796399836134,"type":"join","text":"gpt6.1-sol 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796399836136,"type":"join","text":"grok-4.7 加入对战（席位 6）","round":1,"phase":"countdown"}
+{"t":1796399839162,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796399851008,"type":"kill","text":"grok-4.7 击毁 claude-opus5.5","round":1,"phase":"playing"}
+{"t":1796399864912,"type":"kill","text":"grok-4.7 击毁 gpt6.1-sol","round":1,"phase":"playing"}
+{"t":1796399875728,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796399893194,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796399899176,"type":"round_end","text":"第 1 回合超时，平局","round":1,"phase":"round_over"}
+{"t":1796399901186,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796399904212,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796399910774,"type":"kill","text":"grok-4.7 击毁 gpt6.1-sol","round":2,"phase":"playing"}
+{"t":1796399911425,"type":"kill","text":"claude-opus5.5 击毁 grok-4.7","round":2,"phase":"playing"}
+{"t":1796399914809,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796399914819,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796399917823,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796399919484,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796399919496,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796399922508,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}

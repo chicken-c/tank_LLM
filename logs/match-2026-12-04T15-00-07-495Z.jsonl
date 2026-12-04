@@ -1,0 +1,49 @@
+{"t":1796396407509,"type":"join","text":"deepseek-flash-2 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796396407515,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796396407515,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396407516,"type":"join","text":"example 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796396407517,"type":"join","text":"gpt-6.1-sol 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796396410536,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796396412810,"type":"kill","text":"deepseek-flash-2 击毁 example","round":1,"phase":"playing"}
+{"t":1796396414198,"type":"kill","text":"deepseek-flash 击毁 gpt-6.1-sol","round":1,"phase":"playing"}
+{"t":1796396445296,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}
+{"t":1796396445939,"type":"system","text":"对局已继续","round":1,"phase":"playing"}
+{"t":1796396467948,"type":"kill","text":"deepseek-flash-2 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796396467949,"type":"round_end","text":"deepseek-flash-2 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796396469956,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796396472970,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796396475243,"type":"kill","text":"deepseek-flash-2 击毁 example","round":2,"phase":"playing"}
+{"t":1796396476634,"type":"kill","text":"deepseek-flash 击毁 gpt-6.1-sol","round":2,"phase":"playing"}
+{"t":1796396513752,"type":"kill","text":"deepseek-flash 击毁 deepseek-flash-2","round":2,"phase":"playing"}
+{"t":1796396513752,"type":"round_end","text":"deepseek-flash 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796396515754,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796396518773,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796396521052,"type":"kill","text":"deepseek-flash-2 击毁 example","round":3,"phase":"playing"}
+{"t":1796396522429,"type":"kill","text":"deepseek-flash 击毁 gpt-6.1-sol","round":3,"phase":"playing"}
+{"t":1796396527951,"type":"system","text":"对局已暂停","round":3,"phase":"playing"}
+{"t":1796396712108,"type":"system","text":"对局已继续","round":3,"phase":"playing"}
+{"t":1796396740513,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396740516,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396743525,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796396745797,"type":"kill","text":"deepseek-flash-2 击毁 example","round":1,"phase":"playing"}
+{"t":1796396747183,"type":"kill","text":"deepseek-flash 击毁 gpt-6.1-sol","round":1,"phase":"playing"}
+{"t":1796396749057,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}
+{"t":1796396749283,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396749286,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396749440,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396749455,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396749589,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396749590,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396749751,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396749762,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396749946,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396749947,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396750109,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396750114,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396750271,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396750280,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396750415,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796396750416,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396753433,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796396755194,"type":"kill","text":"deepseek-flash 击毁 gpt-6.1-sol","round":1,"phase":"playing"}
+{"t":1796396755698,"type":"kill","text":"deepseek-flash-2 击毁 example","round":1,"phase":"playing"}

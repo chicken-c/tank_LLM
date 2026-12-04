@@ -1,0 +1,18 @@
+{
+  "name": "tank-trouble",
+  "version": "1.0.0",
+  "private": true,
+  "description": "大模型坦克大战 —— 策略代码竞技场：模型写一次策略，服务器 60Hz 执行",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "selftest": "node test/selftest.js",
+    "validate": "node scripts/validate.js",
+    "tournament": "node scripts/tournament.js",
+    "freeze": "node scripts/freeze.js"
+  }
+}

@@ -1,0 +1,17 @@
+{"t":1796389068707,"type":"join","text":"deepseek-2 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796389077864,"type":"join","text":"deepseek-2b 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796389077864,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796389080889,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796389090932,"type":"kill","text":"deepseek-2b 击毁 deepseek-2","round":1,"phase":"playing"}
+{"t":1796389090932,"type":"round_end","text":"deepseek-2b 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796389092970,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796389096025,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796389100790,"type":"system","text":"对局已暂停","round":2,"phase":"playing"}
+{"t":1796389101256,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796389101276,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796389102238,"type":"system","text":"对局已暂停","round":1,"phase":"countdown"}
+{"t":1796389102926,"type":"system","text":"对局已继续","round":1,"phase":"countdown"}
+{"t":1796389104991,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796389110901,"type":"disconnect","text":"deepseek-2b 掉线，判负","round":1,"phase":"playing"}
+{"t":1796389110901,"type":"round_end","text":"deepseek-2 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796389116770,"type":"disconnect","text":"deepseek-2 掉线，判负","round":1,"phase":"waiting"}

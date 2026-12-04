@@ -1,0 +1,9 @@
+{"t":1796396764163,"type":"join","text":"deepseek-flash-2 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796396764169,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796396764169,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796396764172,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796396764173,"type":"join","text":"grok-4.7 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796396767192,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796396771557,"type":"kill","text":"grok-4.7 被自己的弹片击中","round":1,"phase":"playing"}
+{"t":1796396788930,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash-2","round":1,"phase":"playing"}
+{"t":1796396812684,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}

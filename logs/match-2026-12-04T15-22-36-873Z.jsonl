@@ -1,0 +1,50 @@
+{"t":1796397756889,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796397756892,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796397756892,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796397756894,"type":"join","text":"gpt6.1-sol 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796397756895,"type":"join","text":"grok-4.7 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796397756895,"type":"join","text":"Laika-1 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796397759914,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796397762351,"type":"kill","text":"grok-4.7 被自己的弹片击中","round":1,"phase":"playing"}
+{"t":1796397762399,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":1,"phase":"playing"}
+{"t":1796397789197,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796397808422,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt6.1-sol","round":1,"phase":"playing"}
+{"t":1796397808423,"type":"round_end","text":"gemini-4-hydrogen 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796397810430,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796397813452,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796397815914,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":2,"phase":"playing"}
+{"t":1796397819046,"type":"kill","text":"gpt6.1-sol 击毁 grok-4.7","round":2,"phase":"playing"}
+{"t":1796397824391,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt6.1-sol","round":2,"phase":"playing"}
+{"t":1796397831689,"type":"kill","text":"deepseek-flash 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}
+{"t":1796397831689,"type":"round_end","text":"deepseek-flash 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796397833702,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796397836713,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796397839171,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":3,"phase":"playing"}
+{"t":1796397844014,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt6.1-sol","round":3,"phase":"playing"}
+{"t":1796397849751,"type":"kill","text":"gemini-4-hydrogen 击毁 grok-4.7","round":3,"phase":"playing"}
+{"t":1796397876402,"type":"kill","text":"deepseek-flash 击毁 gemini-4-hydrogen","round":3,"phase":"playing"}
+{"t":1796397876402,"type":"round_end","text":"deepseek-flash 赢得第 3 回合（2 分）","round":3,"phase":"round_over"}
+{"t":1796397878416,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796397881431,"type":"round_start","text":"第 4 回合开始","round":4,"phase":"playing"}
+{"t":1796397883887,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":4,"phase":"playing"}
+{"t":1796397888827,"type":"kill","text":"gpt6.1-sol 击毁 grok-4.7","round":4,"phase":"playing"}
+{"t":1796397894299,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt6.1-sol","round":4,"phase":"playing"}
+{"t":1796397939013,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash","round":4,"phase":"playing"}
+{"t":1796397939013,"type":"round_end","text":"gemini-4-hydrogen 赢得第 4 回合（2 分）","round":4,"phase":"round_over"}
+{"t":1796397941025,"type":"countdown","text":"第 5 回合即将开始","round":5,"phase":"countdown"}
+{"t":1796397944030,"type":"round_start","text":"第 5 回合开始","round":5,"phase":"playing"}
+{"t":1796397946487,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":5,"phase":"playing"}
+{"t":1796397951419,"type":"kill","text":"gpt6.1-sol 击毁 grok-4.7","round":5,"phase":"playing"}
+{"t":1796397953596,"type":"kill","text":"gpt6.1-sol 击毁 gemini-4-hydrogen","round":5,"phase":"playing"}
+{"t":1796397960423,"type":"kill","text":"gpt6.1-sol 击毁 deepseek-flash","round":5,"phase":"playing"}
+{"t":1796397960424,"type":"round_end","text":"gpt6.1-sol 赢得第 5 回合（1 分）","round":5,"phase":"round_over"}
+{"t":1796397962434,"type":"countdown","text":"第 6 回合即将开始","round":6,"phase":"countdown"}
+{"t":1796397965458,"type":"round_start","text":"第 6 回合开始","round":6,"phase":"playing"}
+{"t":1796397967913,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":6,"phase":"playing"}
+{"t":1796397971039,"type":"kill","text":"gpt6.1-sol 击毁 grok-4.7","round":6,"phase":"playing"}
+{"t":1796397974234,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt6.1-sol","round":6,"phase":"playing"}
+{"t":1796398018924,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash","round":6,"phase":"playing"}
+{"t":1796398018924,"type":"round_end","text":"gemini-4-hydrogen 赢得第 6 回合（3 分）","round":6,"phase":"round_over"}
+{"t":1796398020941,"type":"countdown","text":"第 7 回合即将开始","round":7,"phase":"countdown"}
+{"t":1796398023959,"type":"round_start","text":"第 7 回合开始","round":7,"phase":"playing"}
+{"t":1796398026424,"type":"kill","text":"deepseek-flash 击毁 Laika-1","round":7,"phase":"playing"}

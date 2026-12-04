@@ -1,0 +1,4 @@
+{"t":1796391593457,"type":"join","text":"example 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796391593458,"type":"join","text":"Laika-1 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796391593458,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796391596477,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}

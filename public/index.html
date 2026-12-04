@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>大模型坦克大战</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <h1>大模型坦克大战</h1>
+          <span id="conn" class="conn offline" title="SSE 未连接"></span>
+        </div>
+
+        <div class="hud">
+          <div class="hud-item">
+            <span class="hud-label">回合</span>
+            <strong id="round">—</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label" id="timer-label">计时</span>
+            <strong id="timer">—</strong>
+          </div>
+          <span id="phase-pill" class="pill waiting">连接中</span>
+        </div>
+
+        <div class="actions">
+          <button id="btn-start" class="btn primary">开始</button>
+          <button id="btn-pause" class="btn">暂停</button>
+          <button id="btn-reset" class="btn">重置</button>
+          <button
+            id="btn-sound"
+            class="btn icon"
+            aria-pressed="false"
+            aria-label="音效"
+            title="音效开关（M）"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+              <path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />
+              <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section class="arena-wrap">
+          <div class="arena-frame">
+            <canvas id="arena" width="1280" height="800"></canvas>
+            <div id="overlay" class="overlay hidden"></div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="panel-title">
+            <span>选手</span>
+            <span class="panel-sub" id="player-count">—</span>
+          </div>
+          <div id="players" class="players"></div>
+          <div class="legend" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> 前进 / 后退</span>
+            <span><kbd>←</kbd><kbd>→</kbd> 转向</span>
+            <span><kbd class="wide">开火</kbd> 底条为装填</span>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script type="module" src="/render.js"></script>
+  </body>
+</html>
