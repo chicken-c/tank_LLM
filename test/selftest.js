@@ -31,7 +31,13 @@ import { GameEngine, normalizeDegrees } from '../src/game/engine.js';
 import { buildSpectatorSnapshot, buildStrategyView } from '../src/views.js';
 import { createStrategy } from '../src/strategy/sandbox.js';
 import { listStrategyFiles, loadStrategyFile } from '../src/strategy/loader.js';
-import { gameSeed, runGame, runSeries, seatOrder } from '../src/strategy/arena.js';
+import {
+  createStandoffTracker,
+  gameSeed,
+  runGame,
+  runSeries,
+  seatOrder,
+} from '../src/strategy/arena.js';
 import { buildManifest, verifyManifest } from '../src/strategy/manifest.js';
 
 let passed = 0;
@@ -834,6 +840,38 @@ test('runSeries 轮换座位并汇总胜负', () => {
   const tester = result.summary.find((item) => item.name === 'tester');
   assert.deepEqual(tester.seatCounts, { 0: 2, 1: 2 });
   assert.equal(tester.wins + tester.losses + tester.draws, 4);
+  assert.ok(tester.standoff, 'summary carries standoff stats');
+  for (const key of ['closeSec', 'aimedSec', 'heldSec', 'longestQuietSec']) {
+    assert.equal(typeof tester.standoff[key], 'number', `standoff.${key}`);
+  }
+  assert.ok(result.games.every((g) => g.players.every((p) => p.standoff)), 'per-game standoff');
+});
+
+test('近距离对峙统计：对准不开火计入 held，开火则不计', () => {
+  const setup = (decide) => {
+    const engine = makeEngine({ autoStart: false });
+    const [a, b] = joinAll(engine, ['shooter', 'target']);
+    Object.assign(a.tank, { x: 400, y: 400, angle: 0, alive: true, cooldown: 0 });
+    Object.assign(b.tank, { x: 500, y: 400, angle: Math.PI / 2, alive: true, cooldown: 0 });
+    engine.phase = PHASE.PLAYING;
+    engine.setStrategy(a, { name: 'a', hash: null, decide, startRound: () => {} });
+    const tracker = createStandoffTracker(engine);
+    for (let i = 0; i < 60; i++) {
+      tracker.before();
+      engine.tick(DT, Date.now());
+      tracker.after();
+    }
+    return tracker.report(a.id);
+  };
+
+  const idle = setup(() => ({}));
+  assert.ok(Math.abs(idle.closeSec - 1) < 0.05, `closeSec ${idle.closeSec}`);
+  assert.ok(Math.abs(idle.heldSec - 1) < 0.05, `heldSec ${idle.heldSec}`);
+  assert.ok(Math.abs(idle.longestQuietSec - 1) < 0.05, `quiet ${idle.longestQuietSec}`);
+
+  const shooter = setup(() => ({ fire: true }));
+  assert.ok(shooter.aimedSec > 0, 'aimed tick recorded');
+  assert.equal(shooter.heldSec, 0, 'firing is not held');
 });
 
 // ---------------------------------------------------------------- 文件与冻结

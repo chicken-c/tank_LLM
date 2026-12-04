@@ -1,5 +1,5 @@
-/* 可见时持续逼近并跟踪提前角；被挡时绕到墙端外侧，而不追墙后的车心。
-   比较短时轨迹躲弹，最后用实际动作的炮口检查直射，再考虑折射。 */
+/* 用动作后的炮口比较敌车停车、前进、倒车和近期净位移，看是否先碰车而非墙。
+   贴近时抢打中心线；若持续无枪，则逼向车尾再回正。失去射线时锁定墙端绕行。 */
 const {sin, cos, atan2, sqrt, abs, min, max, round, PI} = Math;
 const R = PI / 180;
 const bearing = (x,y) => atan2(y,x)/R;
@@ -61,7 +61,7 @@ function miss2(dx,dy,vx,vy,dt) {
   dx+=vx*t;dy+=vy*t;return dx*dx+dy*dy;
 }
 // 先求圆与射线的首次接触，再与第一堵墙比较；擦边也算射机。
-function directShot(s,e,x,y,u,v,reach) {
+function directShot(s,e,x,y,u,v,reach,needAll) {
   function intersects(dx,dy,vx,vy) {
     const vv=vx*vx+vy*vy, dot=dx*vx+dy*vy;
     const off=dx*vy-dy*vx, disc=(s.r+s.br)**2*vv-off*off;
@@ -70,8 +70,13 @@ function directShot(s,e,x,y,u,v,reach) {
     return dot+chord>=0 && max(0,(dot-chord)/vv)*s.bs<reach;
   }
   const dx=e.x-x,dy=e.y-y;
-  if(intersects(dx,dy,u*s.bs-e.vx,v*s.bs-e.vy)) return true;
-  return intersects(dx,dy,u*s.bs,v*s.bs) && (e.vx*e.vx+e.vy*e.vy<100 || dx*dx+dy*dy<110**2);
+  const bx=u*s.bs,by=v*s.bs;
+  const center=intersects(dx,dy,bx,by);
+  const track=intersects(dx,dy,bx-e.vx,by-e.vy);
+  if(!needAll && (track || (center && e.raw.distance<=200))) return true;
+  const ax=s.speed*cos(e.raw.angle*R),ay=s.speed*sin(e.raw.angle*R);
+  const forward=intersects(dx,dy,bx-ax,by-ay),reverse=intersects(dx,dy,bx+ax,by+ay);
+  return needAll ? center && track && forward && reverse : Number(center)+Number(forward)+Number(reverse)>=2;
 }
 
 // 以相对速度评估整段弹道，不要求命中点恰好落在采样帧上。
@@ -128,13 +133,16 @@ function threats(o,s,m,e) {
     if(dx*dx+dy*dy>((s.bs+s.speed)*h+28)**2) continue;
     trace(s,b.x,b.y,b.vx/s.bs,b.vy/s.bs,b.bounces_left,h,(x,y,vx,vy,t,dt,k)=>{
       if(k===0 && b.owner===m.id && b.bounces_left===s.bounces) return false;
+      // 极近且已无净空的来弹不可避，不让它夺走这一 tick 的抢射动作。
+      const reaction=min(dt,.12);
+      if(m.canFire && k===0 && miss2(x-m.x,y-m.y,vx,vy,reaction)<(s.r+s.br-reaction*s.speed)**2) return false;
       if(miss2(x-m.x,y-m.y,vx,vy,dt)<(s.speed*(t+dt)+39)**2)
         seg.push([x,y,vx,vy,t,t+dt,1]);
       return false;
     });
   }
   // 炮口已对准时，把尚未发出的直射弹作为较轻的预警。
-  if(e.raw.canFire && e.raw.distance<415) {
+  if(e.raw.canFire && (!m.canFire || e.raw.distance>200) && e.raw.distance<415) {
     const a=e.raw.angle*R,u=cos(a),v=sin(a),x=e.x+s.nose*u,y=e.y+s.nose*v;
     if(miss2(x-m.x,y-m.y,u*s.bs,v*s.bs,1.25)<40**2) {
       const [d]=cast(s,x,y,u,v,s.bs*1.25,s.br);
@@ -160,7 +168,8 @@ function dodge(s,m,seg,drive,steer) {
         const dx=z[0]+z[2]*(lo-z[4])-ox-vx*(lo-t),dy=z[1]+z[3]*(lo-z[4])-oy-vy*(lo-t);
         const d2=miss2(dx,dy,z[2]-vx,z[3]-vy,hi-lo);
         if(d2>=36*36) continue;
-        const gap=sqrt(d2),p=z[6]*(max(0,36-gap)*1.4+max(0,22-gap)*7+(gap<18?95:0))/(0.45+lo);
+        const gap=sqrt(d2);
+        const p=z[6]*(max(0,36-gap)*1.4+max(0,22-gap)*7+(gap<18?95:0))/(0.45+lo);
         worst=max(worst,p);sum+=p;
       }
     }
@@ -187,14 +196,17 @@ function decide(o,s) {
     const vx=v.x==null?q.speed*cos(q.angle*R):clamp(60*(q.x-v.x),-s.speed,s.speed);
     const vy=v.y==null?q.speed*sin(q.angle*R):clamp(60*(q.y-v.y),-s.speed,s.speed);
     v.x=q.x;v.y=q.y;v.raw=q;
-    v.vx=.55*v.vx+.45*vx;v.vy=.55*v.vy+.45*vy;
+    // 用净位移估计提前量；急停或换向先收回瞄点，持续同向才逐渐领射。
+    if(vx*v.vx+vy*v.vy<=0) {v.vx*=.25;v.vy*=.25;v.run=0;}
+    v.run=(v.run||0)+1;
+    v.vx+=.16*(vx-v.vx);v.vy+=.16*(vy-v.vy);
     const p=q.distance-(q.id===s.target?60:0)-(clearPath(s,m.x,m.y,q.x,q.y,s.br)?120:0);
     if(p<priority) {e=v;priority=p;}
   }
   if(!e) return stop();
   s.tick++;
   const changed=e.raw.id!==s.target;
-  if(changed) {s.target=e.raw.id;s.flank=null;s.wp=null;s.avoid=null;}
+  if(changed) {s.target=e.raw.id;s.flank=null;s.wp=null;s.avoid=null;s.quiet=0;s.relocate=null;}
   const dx=e.x-m.x,dy=e.y-m.y,d=max(.01,sqrt(dx*dx+dy*dy));
   const wall=cast(s,m.x,m.y,dx/d,dy/d,d,s.br);
   let a,drive=1;
@@ -202,6 +214,7 @@ function decide(o,s) {
     s.flank=null;s.wp=null;s.avoid=null;
     let t=max(0,(d-s.nose)/s.bs);
     for(let i=0;i<3;i++) t=max(0,(Math.hypot(dx+e.vx*t,dy+e.vy*t)-s.nose)/s.bs);
+    t*=min(1,e.run/16)*clamp(((d-s.nose)*s.speed/s.bs-(s.r+s.br))/(2*s.r),0,1);
     if(!clearPath(s,e.x,e.y,e.x+e.vx*t,e.y+e.vy*t,s.r)) t=0;
     a=bearing(dx+e.vx*t,dy+e.vy*t);
     // 装填前半段斜切，不沿刚发出的弹道追；后半段留足回正时间。
@@ -211,9 +224,27 @@ function decide(o,s) {
       const cut=a+s.cut*29,cu=cos(cut*R),cv=sin(cut*R);
       if(clearPath(s,m.x,m.y,m.x+cu*42,m.y+cv*42,s.r)) a=cut;
     }
+    // 只走一段确定的路线，抵达后重新瞄准；本来就有直射时不偏转。
+    s.quiet=d<=200?s.quiet+1:0;
+    if(s.quiet>(o.time_left<10?78:126) && !s.relocate) {
+      const ex=cos(e.raw.angle*R),ey=sin(e.raw.angle*R),gap=4*s.r;
+      for(const sign of [-1,1]) {
+        const gx=e.x+sign*gap*ex,gy=e.y+sign*gap*ey;
+        if(fits(s,gx,gy,s.r) && clearPath(s,m.x,m.y,gx,gy,s.r)) {
+          s.relocate=[gx,gy,s.tick+45];break;
+        }
+      }
+      s.quiet=0;
+    }
+    if(s.relocate) {
+      const [gx,gy,until]=s.relocate;
+      if(s.tick>=until || Math.hypot(m.x-gx,m.y-gy)<s.r) s.relocate=null;
+      else if(abs(delta(m.angle,bearing(dx,dy)))>s.step+Math.asin(min(1,(s.r+s.br)/d))/R) a=bearing(gx-m.x,gy-m.y);
+    }
     // 近距离停车转身，不一边倒退一边追着目标的旧方位转。
     drive=abs(delta(m.angle,a))>58?0:1;
   } else {
+    s.quiet=0;s.relocate=null;
     const f=s.flank, remaining=f?Math.hypot(m.x-f[0],m.y-f[1]):0;
     if(f && remaining+12<s.bestDist) {s.bestDist=remaining;s.progress=s.tick;}
     if(f && (remaining<9 || s.tick-s.progress>(o.time_left<10?68:110))) {
@@ -243,14 +274,17 @@ function decide(o,s) {
   const u=cos(n),v=sin(n),mx=x+s.nose*u,my=y+s.nose*v;
   let fire=false;
   if(m.canFire && fits(s,mx,my,s.br) && clearPath(s,x,y,mx,my,s.br)) {
-    const reach=cast(s,mx,my,u,v,s.w+s.h,s.br)[0];
+    const [reach,axis]=cast(s,mx,my,u,v,s.w+s.h,s.br);
+    // 近墙折返：把反射后的短线段和按当前油门移动的自己对比。
+    const sv=drive*s.speed,bt=reach/s.bs;
+    const returns=axis && bt<.36 && miss2((s.nose+reach-sv*bt)*u,(s.nose+reach-sv*bt)*v,
+      ((axis===1?-s.bs:s.bs)-sv)*u,((axis===2?-s.bs:s.bs)-sv)*v,.43)<(s.r+s.br+2)**2;
     for(const q of o.tanks) {
-      if(q.alive && q.id!==m.id && directShot(s,s.track[q.id],mx,my,u,v,reach)) {fire=true;break;}
+      if(q.alive && q.id!==m.id && directShot(s,s.track[q.id],mx,my,u,v,reach,returns)) {fire=true;break;}
     }
     // 仅顺路打可信的近程折射，不为试射停在掩体后。
-    if(!fire && wall[1] && reach>50 && o.bullets.filter(b=>b.owner===m.id).length<2)
-      fire=shot(s,m,e,ang,x,y)>62;
+    if(!fire && !returns && wall[1] && reach>50) fire=shot(s,m,e,ang,x,y)>62;
   }
-  if(fire) s.fired=s.tick;
+  if(fire) {s.fired=s.tick;s.quiet=0;s.relocate=null;}
   return {up:drive===1,down:drive===-1,left:steer===-1,right:steer===1,fire};
 }

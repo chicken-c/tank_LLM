@@ -1,0 +1,11 @@
+{"t":1796403034913,"type":"join","text":"claude-opus5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796403034920,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796403034920,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403034923,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796403034924,"type":"join","text":"gpt-6.2-astra 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796403034926,"type":"join","text":"grok-4.7 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796403037953,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403038460,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":1,"phase":"playing"}
+{"t":1796403039539,"type":"kill","text":"claude-opus5.5 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796403043653,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796403048487,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":1,"phase":"playing"}

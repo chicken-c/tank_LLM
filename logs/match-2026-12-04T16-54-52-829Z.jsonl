@@ -1,0 +1,29 @@
+{"t":1796403292838,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796403292839,"type":"join","text":"gpt-6.2-astra 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796403292840,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403295868,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403297165,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796403297179,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403300190,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403309033,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796403309033,"type":"round_end","text":"gpt-6.2-astra 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796403311043,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796403314073,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796403324445,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":2,"phase":"playing"}
+{"t":1796403324445,"type":"round_end","text":"gpt-6.2-astra 赢得第 2 回合（2 分）","round":2,"phase":"round_over"}
+{"t":1796403326468,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796403329476,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796403339862,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":3,"phase":"playing"}
+{"t":1796403339863,"type":"round_end","text":"gpt-6.2-astra 赢得第 3 回合（3 分）","round":3,"phase":"round_over"}
+{"t":1796403341889,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796403342725,"type":"system","text":"对局已重置","round":0,"phase":"waiting"}
+{"t":1796403342728,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403345755,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403356395,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796403356395,"type":"round_end","text":"gpt-6.2-astra 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796403358419,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796403361427,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796403369598,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":2,"phase":"playing"}
+{"t":1796403369598,"type":"round_end","text":"gpt-6.2-astra 赢得第 2 回合（2 分）","round":2,"phase":"round_over"}
+{"t":1796403371613,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796403374633,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}

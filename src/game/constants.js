@@ -22,6 +22,10 @@ export const BULLET = {
   maxBounces: 5,
 };
 
+// 评测用「近距离对峙」统计阈值：射线通且距离 ≤ range 视为近距；
+// 炮管误差 ≤ aimFrac × asin(命中半径/距离) 视为已对准。只用于报告，不影响模拟。
+export const STANDOFF = { range: 200, aimFrac: 0.5 };
+
 export const SPAWNS = [
   { x: 90, y: 90, angleDeg: 45 }, // P0 左上
   { x: 1190, y: 90, angleDeg: 135 }, // P1 右上

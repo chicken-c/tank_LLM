@@ -1,0 +1,24 @@
+{"t":1796403385872,"type":"join","text":"deepseek-flash 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796403385875,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796403385875,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403385876,"type":"join","text":"gpt-6.2-astra 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796403388907,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403405484,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":1,"phase":"playing"}
+{"t":1796403448923,"type":"round_end","text":"第 1 回合超时，平局","round":1,"phase":"round_over"}
+{"t":1796403450933,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796403453944,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796403473336,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt-6.2-astra","round":2,"phase":"playing"}
+{"t":1796403488951,"type":"kill","text":"deepseek-flash 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}
+{"t":1796403488952,"type":"round_end","text":"deepseek-flash 赢得第 2 回合（1 分）","round":2,"phase":"round_over"}
+{"t":1796403490962,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796403493981,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796403510575,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":3,"phase":"playing"}
+{"t":1796403542354,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash","round":3,"phase":"playing"}
+{"t":1796403542354,"type":"round_end","text":"gemini-4-hydrogen 赢得第 3 回合（1 分）","round":3,"phase":"round_over"}
+{"t":1796403544361,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796403547378,"type":"round_start","text":"第 4 回合开始","round":4,"phase":"playing"}
+{"t":1796403563978,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":4,"phase":"playing"}
+{"t":1796403605021,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash","round":4,"phase":"playing"}
+{"t":1796403605021,"type":"round_end","text":"gemini-4-hydrogen 赢得第 4 回合（2 分）","round":4,"phase":"round_over"}
+{"t":1796403607042,"type":"countdown","text":"第 5 回合即将开始","round":5,"phase":"countdown"}
+{"t":1796403610049,"type":"round_start","text":"第 5 回合开始","round":5,"phase":"playing"}

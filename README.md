@@ -91,6 +91,8 @@ npm run freeze
 npm run freeze -- --check
 ```
 
+`validate` 额外输出「近距离对峙」统计（报告字段 `standoff`）：200px 内射线通、已对准且冷却就绪却未开火的秒数 `heldSec`，以及近距最长连续不开火秒数 `longestQuietSec`，用于发现对峙拖平局。
+
 `validate` / `tournament` 失败（策略崩溃、超时、加载失败）时退出码为 1，适合作为提交检查。
 
 ---

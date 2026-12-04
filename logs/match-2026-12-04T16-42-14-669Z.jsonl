@@ -1,0 +1,77 @@
+{"t":1796402534678,"type":"join","text":"claude-opus5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796402534688,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796402534689,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796402534693,"type":"join","text":"gemini-4-hydrogen-r1 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796402534697,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796402534699,"type":"join","text":"gpt-6.2-astra 加入对战（席位 5）","round":1,"phase":"countdown"}
+{"t":1796402534702,"type":"join","text":"grok-4.7 加入对战（席位 6）","round":1,"phase":"countdown"}
+{"t":1796402537731,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796402539213,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":1,"phase":"playing"}
+{"t":1796402539375,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":1,"phase":"playing"}
+{"t":1796402543136,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":1,"phase":"playing"}
+{"t":1796402547565,"type":"kill","text":"gemini-4-hydrogen 击毁 gemini-4-hydrogen-r1","round":1,"phase":"playing"}
+{"t":1796402563959,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796402570482,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796402570482,"type":"round_end","text":"gpt-6.2-astra 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796402572499,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796402575506,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796402576995,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":2,"phase":"playing"}
+{"t":1796402577172,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":2,"phase":"playing"}
+{"t":1796402580918,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":2,"phase":"playing"}
+{"t":1796402584595,"type":"kill","text":"gemini-4-hydrogen 击毁 gemini-4-hydrogen-r1","round":2,"phase":"playing"}
+{"t":1796402586734,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":2,"phase":"playing"}
+{"t":1796402635531,"type":"round_end","text":"第 2 回合超时，平局","round":2,"phase":"round_over"}
+{"t":1796402637542,"type":"countdown","text":"第 3 回合即将开始","round":3,"phase":"countdown"}
+{"t":1796402640568,"type":"round_start","text":"第 3 回合开始","round":3,"phase":"playing"}
+{"t":1796402642042,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":3,"phase":"playing"}
+{"t":1796402642218,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":3,"phase":"playing"}
+{"t":1796402645970,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":3,"phase":"playing"}
+{"t":1796402650402,"type":"kill","text":"gemini-4-hydrogen 击毁 gemini-4-hydrogen-r1","round":3,"phase":"playing"}
+{"t":1796402666796,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":3,"phase":"playing"}
+{"t":1796402673312,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":3,"phase":"playing"}
+{"t":1796402673312,"type":"round_end","text":"gpt-6.2-astra 赢得第 3 回合（2 分）","round":3,"phase":"round_over"}
+{"t":1796402675323,"type":"countdown","text":"第 4 回合即将开始","round":4,"phase":"countdown"}
+{"t":1796402678346,"type":"round_start","text":"第 4 回合开始","round":4,"phase":"playing"}
+{"t":1796402679821,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":4,"phase":"playing"}
+{"t":1796402679997,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":4,"phase":"playing"}
+{"t":1796402683849,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":4,"phase":"playing"}
+{"t":1796402687424,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":4,"phase":"playing"}
+{"t":1796402688392,"type":"kill","text":"gemini-4-hydrogen-r1 击毁 gemini-4-hydrogen","round":4,"phase":"playing"}
+{"t":1796402694217,"type":"kill","text":"gemini-4-hydrogen-r1 击毁 gpt-6.2-astra","round":4,"phase":"playing"}
+{"t":1796402694218,"type":"round_end","text":"gemini-4-hydrogen-r1 赢得第 4 回合（1 分）","round":4,"phase":"round_over"}
+{"t":1796402696236,"type":"countdown","text":"第 5 回合即将开始","round":5,"phase":"countdown"}
+{"t":1796402699236,"type":"round_start","text":"第 5 回合开始","round":5,"phase":"playing"}
+{"t":1796402700721,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":5,"phase":"playing"}
+{"t":1796402700897,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":5,"phase":"playing"}
+{"t":1796402704758,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":5,"phase":"playing"}
+{"t":1796402708341,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":5,"phase":"playing"}
+{"t":1796402709292,"type":"kill","text":"gemini-4-hydrogen-r1 击毁 gemini-4-hydrogen","round":5,"phase":"playing"}
+{"t":1796402713745,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen-r1","round":5,"phase":"playing"}
+{"t":1796402713745,"type":"round_end","text":"gpt-6.2-astra 赢得第 5 回合（3 分）","round":5,"phase":"round_over"}
+{"t":1796402715755,"type":"countdown","text":"第 6 回合即将开始","round":6,"phase":"countdown"}
+{"t":1796402718770,"type":"round_start","text":"第 6 回合开始","round":6,"phase":"playing"}
+{"t":1796402720254,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":6,"phase":"playing"}
+{"t":1796402720433,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":6,"phase":"playing"}
+{"t":1796402724282,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":6,"phase":"playing"}
+{"t":1796402727875,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":6,"phase":"playing"}
+{"t":1796402728825,"type":"kill","text":"gemini-4-hydrogen-r1 击毁 gemini-4-hydrogen","round":6,"phase":"playing"}
+{"t":1796402733285,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen-r1","round":6,"phase":"playing"}
+{"t":1796402733285,"type":"round_end","text":"gpt-6.2-astra 赢得第 6 回合（4 分）","round":6,"phase":"round_over"}
+{"t":1796402735304,"type":"countdown","text":"第 7 回合即将开始","round":7,"phase":"countdown"}
+{"t":1796402738314,"type":"round_start","text":"第 7 回合开始","round":7,"phase":"playing"}
+{"t":1796402739625,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":7,"phase":"playing"}
+{"t":1796402744926,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":7,"phase":"playing"}
+{"t":1796402750448,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":7,"phase":"playing"}
+{"t":1796402760380,"type":"kill","text":"gemini-4-hydrogen 被自己的弹片击中","round":7,"phase":"playing"}
+{"t":1796402778593,"type":"kill","text":"deepseek-flash 击毁 gemini-4-hydrogen-r1","round":7,"phase":"playing"}
+{"t":1796402778593,"type":"round_end","text":"deepseek-flash 赢得第 7 回合（1 分）","round":7,"phase":"round_over"}
+{"t":1796402780607,"type":"countdown","text":"第 8 回合即将开始","round":8,"phase":"countdown"}
+{"t":1796402783626,"type":"round_start","text":"第 8 回合开始","round":8,"phase":"playing"}
+{"t":1796402785109,"type":"strategy_error","text":"grok-4.7 的策略连续出错，本回合停用","round":8,"phase":"playing"}
+{"t":1796402785267,"type":"kill","text":"gpt-6.2-astra 击毁 grok-4.7","round":8,"phase":"playing"}
+{"t":1796402792292,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":8,"phase":"playing"}
+{"t":1796402795359,"type":"kill","text":"gemini-4-hydrogen-r1 击毁 gemini-4-hydrogen","round":8,"phase":"playing"}
+{"t":1796402799089,"type":"kill","text":"gemini-4-hydrogen-r1 击毁 deepseek-flash","round":8,"phase":"playing"}
+{"t":1796402800005,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen-r1","round":8,"phase":"playing"}
+{"t":1796402800005,"type":"round_end","text":"gpt-6.2-astra 赢得第 8 回合（5 分）","round":8,"phase":"round_over"}
+{"t":1796402800005,"type":"match_end","text":"gpt-6.2-astra 以 5 分赢得整场比赛","round":8,"phase":"round_over"}

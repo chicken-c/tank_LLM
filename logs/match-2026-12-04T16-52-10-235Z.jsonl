@@ -1,0 +1,7 @@
+{"t":1796403130242,"type":"join","text":"claude-opus5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796403130248,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796403130248,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403130249,"type":"join","text":"gpt-6.2-astra 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796403133279,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403137682,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":1,"phase":"playing"}
+{"t":1796403141670,"type":"system","text":"对局已暂停","round":1,"phase":"playing"}

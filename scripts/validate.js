@@ -111,6 +111,15 @@ for (const item of result.summary) {
 
 const failed = result.summary.some((item) => item.errors > 0 || item.timeouts > 0);
 
+console.log('\n近距离对峙（射线通且 ≤200px；10 局合计，最长段取最大）');
+for (const item of result.summary) {
+  const so = item.standoff;
+  if (!so) continue;
+  console.log(
+    `${pad(item.name, 18)} 近距有射线 ${lpad(so.closeSec.toFixed(1), 6)}s ｜ 对准就绪 ${lpad(so.aimedSec.toFixed(1), 6)}s ｜ 其中未开火 ${lpad(so.heldSec.toFixed(1), 6)}s ｜ 最长连续不开火 ${lpad(so.longestQuietSec.toFixed(1), 5)}s`,
+  );
+}
+
 if (args.out && typeof args.out === 'string') {
   const outFile = resolveFromRoot(args.out);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

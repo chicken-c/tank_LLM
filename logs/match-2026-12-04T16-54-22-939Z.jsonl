@@ -1,0 +1,10 @@
+{"t":1796403262950,"type":"join","text":"deepseek-flash copy 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796403262955,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796403262956,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403262957,"type":"join","text":"gpt-6.2-astra 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796403265990,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403276055,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash copy","round":1,"phase":"playing"}
+{"t":1796403280652,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796403280652,"type":"round_end","text":"gpt-6.2-astra 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796403282662,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796403285679,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}

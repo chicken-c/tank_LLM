@@ -1,0 +1,14 @@
+{"t":1796403052558,"type":"join","text":"claude-opus5.5 加入对战（席位 1）","round":0,"phase":"waiting"}
+{"t":1796403052564,"type":"join","text":"deepseek-flash 加入对战（席位 2）","round":0,"phase":"waiting"}
+{"t":1796403052564,"type":"countdown","text":"第 1 回合即将开始","round":1,"phase":"countdown"}
+{"t":1796403052567,"type":"join","text":"gemini-4-hydrogen 加入对战（席位 3）","round":1,"phase":"countdown"}
+{"t":1796403052568,"type":"join","text":"gpt-6.2-astra 加入对战（席位 4）","round":1,"phase":"countdown"}
+{"t":1796403055598,"type":"round_start","text":"第 1 回合开始","round":1,"phase":"playing"}
+{"t":1796403061274,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":1,"phase":"playing"}
+{"t":1796403070031,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":1,"phase":"playing"}
+{"t":1796403076871,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":1,"phase":"playing"}
+{"t":1796403076871,"type":"round_end","text":"gpt-6.2-astra 赢得第 1 回合（1 分）","round":1,"phase":"round_over"}
+{"t":1796403078882,"type":"countdown","text":"第 2 回合即将开始","round":2,"phase":"countdown"}
+{"t":1796403081895,"type":"round_start","text":"第 2 回合开始","round":2,"phase":"playing"}
+{"t":1796403089224,"type":"kill","text":"gpt-6.2-astra 击毁 claude-opus5.5","round":2,"phase":"playing"}
+{"t":1796403113546,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":2,"phase":"playing"}

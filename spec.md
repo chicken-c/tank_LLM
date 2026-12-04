@@ -328,6 +328,7 @@ npm run validate -- --strategy strategies/claude.js --games 10 \
 - 对手固定为 `strategies/gemini-4-hydrogen.js`，开赛前校验基准 SHA-256，报告记录对手及其哈希。不能用基准与自己对战。
 - 1 局 = 1 回合；每局轮换出生位；固定种子序列。
 - 报告：胜/平/负、胜率、击杀、死亡、自杀、错误、超时、平均/最大耗时、sha256。
+- 近距离对峙统计 `standoff`（每局 `players[]` 与 `summary[]` 均有，只读不影响模拟；阈值见 `STANDOFF`）：`closeSec` 与最近敌车射线通且 ≤200px 的秒数；`aimedSec` 其中冷却就绪且炮管误差 ≤ 0.5×asin(18/d) 的秒数；`heldSec` 其中未开火的秒数；`longestQuietSec` 近距有射线时最长连续不开火秒数（汇总取最大）。
 - 策略运行错误或超时 → 退出码 1。
 
 ### 8.2 锦标赛
