@@ -51,6 +51,8 @@ export const config = {
   roundSeconds: Math.max(5, num('ROUND_SECONDS', 60)),
   autoStart: bool('AUTO_START', true),
   laikaSeats: Math.max(0, Math.floor(num('LAIKA_SEATS', 0))),
+  // 为浏览器玩家预留的席位；0 = 纯观战（与 v1 一致）
+  humanSeats: Math.max(0, Math.floor(num('HUMAN_SEATS', 1))),
   strategyRoster: (process.env.STRATEGY_ROSTER || '')
     .split(',')
     .map((entry) => entry.trim())

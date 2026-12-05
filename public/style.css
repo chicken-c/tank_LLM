@@ -182,6 +182,17 @@ button {
   border-color: #000;
 }
 
+/* 加入战斗：加入后变成「退出战斗」，用绿色描边提示正在操控 */
+.btn.join.joined {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(42, 157, 92, 0.08);
+}
+
+.btn.join.joined:hover:not(:disabled) {
+  background: rgba(42, 157, 92, 0.16);
+}
+
 .btn.icon {
   width: 34px;
   padding: 0;
@@ -361,6 +372,18 @@ button {
 
 .player.dead {
   opacity: 0.45;
+}
+
+.player.me {
+  border-color: var(--c);
+  box-shadow: inset 3px 0 0 var(--c);
+}
+
+.player-tag.me {
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--c);
 }
 
 .player-head {

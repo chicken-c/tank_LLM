@@ -5,6 +5,7 @@ import {
   BULLET,
   COUNTDOWN_SECONDS,
   EVENT_HISTORY,
+  HUMAN,
   PHASE,
   MAP_STYLE,
   ROUND_OVER_SECONDS,
@@ -72,6 +73,10 @@ function stopTank(tank) {
   tank.turn = 'none';
 }
 
+function emptyInput() {
+  return { up: false, down: false, left: false, right: false, fire: false };
+}
+
 export class GameEngine {
   constructor(options = {}) {
     this.width = options.width ?? ARENA.width;
@@ -130,10 +135,10 @@ export class GameEngine {
     return this.joinedPlayers().find((p) => p.name === name) ?? null;
   }
 
-  join({ name, color, bot = false, strategy = null } = {}) {
+  join({ name, color, bot = false, strategy = null, human = false } = {}) {
     const cleanName = typeof name === 'string' ? name.trim() : '';
-    if (!cleanName || cleanName.length > 20) {
-      return { ok: false, error: '名称必须为 1-20 个字符' };
+    if (!cleanName || cleanName.length > HUMAN.maxNameLength) {
+      return { ok: false, error: `名称必须为 1-${HUMAN.maxNameLength} 个字符` };
     }
     if (color !== undefined && color !== null && !/^#[0-9a-fA-F]{6}$/.test(color)) {
       return { ok: false, error: '颜色格式应为 #rrggbb' };
@@ -157,6 +162,10 @@ export class GameEngine {
       name: cleanName,
       color: color || seatColor(seat),
       bot: Boolean(bot),
+      // 人类席位：由浏览器按键驱动，不走策略 / Laika
+      human: Boolean(human) && !strategy && !bot,
+      input: emptyInput(),
+      inputAt: 0,
       score: 0,
       lastAction: '',
       lastActionAt: 0,
@@ -213,6 +222,36 @@ export class GameEngine {
     return { ok: true, added: added.length, players: added.map((p) => p.name) };
   }
 
+  /** 离开对战：释放席位；回合进行中离开后若只剩 1 人，下一 tick 由 checkRoundEnd 结束回合。 */
+  leave(player) {
+    if (!player || this.slots[player.seat] !== player) {
+      return { ok: false, error: '该玩家不在场' };
+    }
+    stopTank(player.tank);
+    this.slots[player.seat] = null;
+    this.pushEvent('leave', `${player.name} 离开对战（席位 ${player.seat + 1}）`);
+    return { ok: true };
+  }
+
+  // ---------- 人类输入 ----------
+
+  /** 浏览器刷新按键状态；keys 中只接受布尔值。 */
+  setInput(player, keys = {}, now = Date.now()) {
+    if (!player || !player.human) return { ok: false, error: '不是人类席位' };
+    const input = player.input;
+    for (const key of Object.keys(input)) {
+      input[key] = Boolean(keys[key]);
+    }
+    player.inputAt = now;
+    return { ok: true, input: { ...input } };
+  }
+
+  releaseInput(player) {
+    if (!player || !player.input) return;
+    Object.assign(player.input, emptyInput());
+    player.inputAt = 0;
+  }
+
   maybeAutoStart() {
     if (this.phase !== PHASE.WAITING || !this.autoStart) return;
     if (this.activeCount() >= 2) this.beginCountdown();
@@ -232,6 +271,7 @@ export class GameEngine {
     player.strategyDisabled = false;
     player.error = null;
     player.bot = false;
+    player.human = false;
     player.lastAction = `strategy: ${player.strategyName}`;
     player.lastActionAt = Date.now();
     if (this.phase === PHASE.COUNTDOWN || this.phase === PHASE.PLAYING) {
@@ -303,6 +343,23 @@ export class GameEngine {
     if (fire) pendingFire.push(player);
     player.lastAction = `code: ${throttle}${turn !== 'none' ? ` + ${turn}` : ''}${fire ? ' + fire' : ''}`;
     player.lastActionAt = Date.now();
+  }
+
+  /** 人类席位：按键映射与策略一致；输入超过 inputStaleMs 未刷新则视为失联停车。 */
+  applyHumanInput(player, pendingFire, now = Date.now()) {
+    if (!player.input || now - player.inputAt > HUMAN.inputStaleMs) {
+      stopTank(player.tank);
+      player.lastAction = 'human: 无输入';
+      return;
+    }
+    const { up, down, left, right, fire } = player.input;
+    const throttle = up && !down ? 'forward' : down && !up ? 'backward' : 'stop';
+    const turn = left && !right ? 'left' : right && !left ? 'right' : 'none';
+    player.tank.throttle = throttle;
+    player.tank.turn = turn;
+    if (fire) pendingFire.push(player);
+    player.lastAction = `human: ${throttle}${turn !== 'none' ? ` + ${turn}` : ''}${fire ? ' + fire' : ''}`;
+    player.lastActionAt = now;
   }
 
   noteStrategyFailure(player, err, elapsedMs = 0) {
@@ -378,6 +435,7 @@ export class GameEngine {
       player.botTrack = null;
       player.botVelX = 0;
       player.botVelY = 0;
+      this.releaseInput(player);
       if (player.strategy) this.startStrategyRound(player);
     }
     this.pushEvent('countdown', `第 ${this.round} 回合即将开始`);
@@ -434,6 +492,7 @@ export class GameEngine {
       player.botTrack = null;
       player.botVelX = 0;
       player.botVelY = 0;
+      this.releaseInput(player);
       resetTank(player.tank, this.spawns[player.seat], false);
     }
     this.pushEvent('system', '对局已重置');
@@ -487,7 +546,7 @@ export class GameEngine {
       }
       case PHASE.PLAYING: {
         this.timeLeft = Math.max(0, this.timeLeft - dt);
-        this.runOneTick(dt);
+        this.runOneTick(dt, now);
         break;
       }
       case PHASE.ROUND_OVER: {
@@ -509,7 +568,7 @@ export class GameEngine {
     }
   }
 
-  runOneTick(dt) {
+  runOneTick(dt, now = Date.now()) {
     const pendingFire = [];
     for (const player of this.activePlayers()) {
       if (!player.tank.alive) continue;
@@ -517,6 +576,8 @@ export class GameEngine {
         this.applyStrategy(player, pendingFire);
       } else if (player.bot) {
         this.botThink(player, pendingFire);
+      } else if (player.human) {
+        this.applyHumanInput(player, pendingFire, now);
       }
       this.updateTank(player.tank, dt);
     }

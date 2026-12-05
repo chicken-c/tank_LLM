@@ -1,8 +1,11 @@
-// 观战前端：SSE 接收快照，Canvas 渲染，侧栏键盘可视化，音效。
+// 观战前端：SSE 接收快照，Canvas 渲染，侧栏键盘可视化，音效；v2 增加人类席位键盘操控。
 import { isSoundOn, playBoom, playShot, setSound } from './sound.js';
 
 const WIDTH = 1280;
 const HEIGHT = 800;
+// 人类席位按键刷新间隔（服务端超过 1s 没收到刷新会停车）
+const INPUT_KEEPALIVE_MS = 150;
+const TOKEN_KEY = 'tank.humanToken';
 
 const canvas = document.getElementById('arena');
 const ctx = canvas.getContext('2d');
@@ -17,6 +20,7 @@ const playerCountEl = document.getElementById('player-count');
 const arenaFrameEl = document.querySelector('.arena-frame');
 const sidebarEl = document.querySelector('.sidebar');
 const toastEl = document.getElementById('toast');
+const btnJoin = document.getElementById('btn-join');
 const btnStart = document.getElementById('btn-start');
 const btnPause = document.getElementById('btn-pause');
 const btnReset = document.getElementById('btn-reset');
@@ -46,6 +50,11 @@ let rosterKey = null;
 const prevSeats = new Map();
 // 炮口火光
 const flashes = [];
+// 人类席位：{ token, seat, name }；为 null 表示当前只是观战
+let me = null;
+// 当前按下的物理键（e.code），刷新时映射为 up/down/left/right/fire
+const keysDown = new Set();
+let inputTimer = null;
 
 // ---------- 工具 ----------
 
@@ -87,6 +96,20 @@ async function post(path, body) {
   return data;
 }
 
+// 不弹提示的 POST：按键刷新、刷新页面后重新附着用
+async function quietPost(path, body) {
+  try {
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    });
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 function panOf(x) {
   return (x / WIDTH) * 2 - 1;
 }
@@ -119,6 +142,14 @@ function updateTopbar(state) {
   const running = state.phase === 'playing' || state.phase === 'countdown';
   btnStart.disabled = running;
   btnPause.disabled = !(running || state.paused);
+  // 服务器未开人类席位时禁用加入按钮
+  if (state.humanSeats === 0) {
+    btnJoin.disabled = true;
+    btnJoin.title = '服务器未开启人类席位（HUMAN_SEATS=0）';
+  } else {
+    btnJoin.disabled = false;
+    btnJoin.title = me ? '退出后释放席位，AI 继续对战' : '用键盘操控一辆坦克';
+  }
   setText(
     btnStart,
     state.matchWinner || state.phase === 'match_over'
@@ -141,6 +172,10 @@ function buildCard(player) {
   name.title = player.name;
   head.append(el('span', 'player-dot'), name);
   if (player.bot) head.append(el('span', 'player-tag', 'LAIKA'));
+  if (player.human) {
+    root.classList.add('me');
+    head.append(el('span', 'player-tag me', '你'));
+  }
   const stateTag = el('span', 'player-tag state', '');
   const score = el('span', 'player-score', '0');
   head.append(stateTag, score);
@@ -171,12 +206,14 @@ function buildCard(player) {
 
 function syncRoster(state) {
   const sorted = [...state.players].sort((a, b) => a.seat - b.seat);
-  const key = sorted.map((p) => `${p.seat}|${p.name}|${p.color}|${p.bot ? 1 : 0}`).join(';');
+  const key = sorted.map((p) => `${p.seat}|${p.name}|${p.color}|${p.bot ? 1 : 0}|${p.human ? 1 : 0}`).join(';');
   if (key === rosterKey) return;
   rosterKey = key;
   cards.clear();
   playersEl.replaceChildren();
   setText(playerCountEl, sorted.length ? `${sorted.length} 名` : '—');
+  // 自己的席位从场上消失（例如被重置）：退出操控状态
+  if (me && !sorted.some((p) => p.human && p.seat === me.seat)) setMe(null);
 
   if (sorted.length === 0) {
     const hint = el('div', 'empty-hint');
@@ -450,6 +487,19 @@ function drawTank(player) {
   ctx.stroke();
 
   ctx.restore();
+
+  // 自己的坦克：虚线描边环，混战中一眼找到
+  if (alive && player.human) {
+    ctx.save();
+    ctx.strokeStyle = player.color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 23, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawTankName(player) {
@@ -530,6 +580,122 @@ btnReset.addEventListener('click', async () => {
   if (data) toast('对局已重置');
 });
 
+// ---------- 人类席位：加入 / 退出 / 键盘 ----------
+
+const KEY_MAP = {
+  ArrowUp: 'up',
+  KeyW: 'up',
+  ArrowDown: 'down',
+  KeyS: 'down',
+  ArrowLeft: 'left',
+  KeyA: 'left',
+  ArrowRight: 'right',
+  KeyD: 'right',
+  Space: 'fire',
+};
+
+function currentKeys() {
+  const keys = { up: false, down: false, left: false, right: false, fire: false };
+  for (const code of keysDown) {
+    const action = KEY_MAP[code];
+    if (action) keys[action] = true;
+  }
+  return keys;
+}
+
+function renderJoinButton() {
+  btnJoin.classList.toggle('joined', Boolean(me));
+  setText(btnJoin, me ? '退出战斗' : '加入战斗');
+}
+
+function setMe(next) {
+  me = next;
+  if (next) sessionStorage.setItem(TOKEN_KEY, next.token);
+  else {
+    sessionStorage.removeItem(TOKEN_KEY);
+    keysDown.clear();
+  }
+  renderJoinButton();
+}
+
+// 按键变化立即发送；加入期间定时重发作为心跳，服务端超时未收到会停车
+async function sendInput() {
+  if (!me) return;
+  const data = await quietPost('/api/input', { token: me.token, keys: currentKeys() });
+  // token 失效（服务重启 / 席位被释放）：回到观战
+  if (data && data.ok === false && data.status === 401) setMe(null);
+}
+
+function startInputLoop() {
+  if (inputTimer) clearInterval(inputTimer);
+  inputTimer = setInterval(() => {
+    if (me) sendInput();
+  }, INPUT_KEEPALIVE_MS);
+}
+
+function isTypingTarget(target) {
+  return Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable));
+}
+
+btnJoin.addEventListener('click', async () => {
+  if (me) {
+    const token = me.token;
+    const data = await post('/api/leave', { token });
+    if (data) {
+      setMe(null);
+      toast('已退出战斗');
+    }
+    return;
+  }
+  const name = window.prompt('给你的坦克起个名字（1-20 个字符）', '指挥官');
+  if (name === null) return;
+  if (!name.trim()) {
+    toast('名字不能为空');
+    return;
+  }
+  const data = await post('/api/join', { name: name.trim() });
+  if (data) {
+    setMe(data);
+    toast(`已加入为「${data.name}」，对局已重置`);
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'm' && e.key !== 'M') {
+    if (!me || isTypingTarget(e.target)) return;
+    if (!KEY_MAP[e.code]) return;
+    e.preventDefault();
+    if (keysDown.has(e.code)) return;
+    keysDown.add(e.code);
+    sendInput();
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  toggleSound();
+});
+
+window.addEventListener('keyup', (e) => {
+  if (!me || !KEY_MAP[e.code]) return;
+  keysDown.delete(e.code);
+  sendInput();
+});
+
+// 切走窗口时松开所有键，避免坦克一直往前冲
+window.addEventListener('blur', () => {
+  if (!me || keysDown.size === 0) return;
+  keysDown.clear();
+  sendInput();
+});
+
+// 刷新页面后凭 token 重新附着
+async function reattach() {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  const data = await quietPost('/api/attach', { token });
+  if (data && data.ok) setMe(data);
+  else sessionStorage.removeItem(TOKEN_KEY);
+}
+
 function renderSoundButton() {
   btnSound.setAttribute('aria-pressed', String(isSoundOn()));
   btnSound.title = isSoundOn() ? '音效：开（M）' : '音效：关（M）';
@@ -543,11 +709,6 @@ function toggleSound() {
 }
 
 btnSound.addEventListener('click', toggleSound);
-window.addEventListener('keydown', (e) => {
-  if (e.key !== 'm' && e.key !== 'M') return;
-  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-  toggleSound();
-});
 
 // ---------- 侧栏与地图等高 ----------
 
@@ -579,7 +740,10 @@ syncSidebarHeight();
 // ---------- 启动 ----------
 
 renderSoundButton();
+renderJoinButton();
 syncRoster({ players: [] });
 updateOverlay(null);
+startInputLoop();
+reattach();
 connect();
 requestAnimationFrame(draw);

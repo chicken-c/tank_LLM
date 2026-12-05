@@ -129,6 +129,7 @@ export function buildSpectatorSnapshot(engine, options = {}) {
       throttle: p.tank.throttle,
       turn: p.tank.turn,
       bot: p.bot,
+      human: p.human,
       score: p.score,
       kills: p.kills,
       deaths: p.deaths,

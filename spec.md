@@ -14,12 +14,13 @@
 3. 策略以 **60Hz（16.7ms）** 控制坦克，能做出逐 tick 的瞄准、预判、躲弹和寻路。
 4. 无头 CLI 能复现地跑验证赛和锦标赛，输出胜负、击杀、自杀、错误、耗时和源码哈希。
 5. `strategies/manifest.sha256.json` 冻结策略源码，支持验证后只修 bug 的赛制。
+6. （v2）玩家在页面「加入战斗」，场上新增一辆自己的坦克，用键盘（方向键 / WASD + 空格）与 AI 同场对战。
 
 ### 1.2 非目标
 
 - 道具、缩圈、弹匣、可摧毁障碍。
-- 跨设备联机、人类键盘对战。
-- 模型在比赛中通过 MCP/HTTP 实时操控坦克。
+- 跨设备联机（多个人类席位同场对战）。
+- 模型在比赛中通过 MCP/HTTP 实时操控坦克（人类席位是唯一允许实时输入的通道）。
 - RL 训练、ELO、回放播放器。
 
 ---
@@ -45,7 +46,7 @@ strategies/*.js ──读取/编译──▶ src/strategy/sandbox.js（node:vm�
 - **沙箱**：把策略源码放进 vm；传入 JSON 快照，返回虚拟按键；不能用 `require`/`process`/`fetch`/`Date`。
 - **服务器**：加载 `strategies/` 名单、驱动 60Hz 循环、广播观战快照、提供开始/暂停/重置。
 - **评测模块**：直接创建引擎和沙箱，不经过 HTTP；用于验证赛和锦标赛。
-- **浏览器**：只读观战。
+- **浏览器**：观战；v2 起可通过「加入战斗」用键盘操控一辆人类席位坦克（按键经 `/api/input` 刷新，经 SSE 看场面）。
 
 ### 2.1 技术栈
 
@@ -228,10 +229,15 @@ function decide(obs, state) {
 | POST | `/api/start` | 开始/下一场 |
 | POST | `/api/pause` | `{paused?: boolean}` 切换或设置暂停 |
 | POST | `/api/reset` | 清空比分并回到 waiting |
+| POST | `/api/join` | `{name}` 加入人类席位：重置对局后新增一辆坦克，返回 `{token, seat, name, color}`；名称非法 / 重名 / 无空席 → 409 |
+| POST | `/api/attach` | `{token}` 页面刷新后重新附着；token 失效 → 401 |
+| POST | `/api/input` | `{token, keys: {up,down,left,right,fire}}` 刷新人类席位按键；token 无效 → 401 |
+| POST | `/api/leave` | `{token}` 退出并释放席位 |
 | GET | `/*` | 静态文件（public/） |
 
 - 服务默认只监听 `127.0.0.1`。
-- 不放 token、心跳和实时动作接口；比赛输入只来自策略文件。
+- 不放模型在环的 token、心跳和实时动作接口；比赛输入只来自策略文件，人类席位是唯一例外（必须带 join 时发放的 token）。
+- 人类席位按键超过 `HUMAN.inputStaleMs`（1s）未刷新即停车，防止页面关闭后坦克继续行驶。
 
 ### 5.1 SSE 快照
 
@@ -240,6 +246,7 @@ function decide(obs, state) {
   "phase": "playing",
   "round": 2,
   "maxPlayers": 5,
+  "humanSeats": 1,
   "countdown": null,
   "timeLeft": 41.3,
   "paused": false,
@@ -247,7 +254,7 @@ function decide(obs, state) {
   "players": [{
     "seat": 0, "name": "claude", "color": "#2a9d5c",
     "alive": true, "x": 640, "y": 400, "angle": 1.57,
-    "cooldown": 0.2, "bot": false, "score": 1,
+    "cooldown": 0.2, "bot": false, "human": true, "score": 1,
     "kills": 2, "deaths": 1, "suicides": 0,
     "lastAction": "code: forward + left",
     "error": null,
@@ -306,9 +313,11 @@ function decide(obs, state) {
 
 ## 7. 观战前端
 
-- 顶部栏：标题、SSE 状态点、回合数、计时/倒计时、阶段、开始/暂停/重置、音效开关（快捷键 M，偏好存 localStorage）。
-- 主画布：白色场地 + 深灰墙线 + 坦克 + 黑点子弹 + 爆炸粒子 + 炮口火光 + 名称。
-- 右侧选手卡：色块、名称、比分、击杀/阵亡/自毁、策略错误；键盘可视化 ↑↓←→ 对应快照 `throttle`/`turn`，开火键在检测到开火时闪烁，底条为装填进度（`cooldown / fireCooldown`）。
+- 顶部栏：标题、SSE 状态点、回合数、计时/倒计时、阶段、加入战斗、开始/暂停/重置、音效开关（快捷键 M，偏好存 localStorage）。
+- 加入战斗（v2）：点击后提示输入坦克名字 → `POST /api/join`（服务端重置对局并新增人类席位）→ 按钮变为「退出战斗」（`POST /api/leave`）。token 存 `sessionStorage`，刷新页面后 `/api/attach` 恢复。`humanSeats` 为 0 时按钮禁用。
+- 键位：方向键或 `WASD` 移动 / 转向，空格开火（按住连发，受 0.5s 冷却限制）；按键变化立即发送，加入期间每 150ms 重发一次作为心跳，窗口失焦时松开所有键。
+- 主画布：白色场地 + 深灰墙线 + 坦克 + 黑点子弹 + 爆炸粒子 + 炮口火光 + 名称；自己的坦克带虚线描边环。
+- 右侧选手卡：色块、名称、比分、击杀/阵亡/自毁、策略错误；人类席位带「你」标签；键盘可视化 ↑↓←→ 对应快照 `throttle`/`turn`，开火键在检测到开火时闪烁，底条为装填进度（`cooldown / fireCooldown`）。
 - 开火检测：同一回合内 `cooldown` 跳升即视为开火；`alive` 由真变假视为击毁。
 - 音效：`public/sound.js` 用 Web Audio 合成开火与击毁声，按坦克横坐标左右声像；默认关闭，需用户手势开启。
 - 快照 30Hz 到达；键盘卡片按帧原地更新，顶栏/覆盖层节流，Canvas 用 `requestAnimationFrame` 绘制。
@@ -378,6 +387,7 @@ npm run freeze -- --check
 | `AUTO_START` | 1 | 满 2 人自动开始 |
 | `STRATEGY_ROSTER` | 空 | 逗号分隔的策略名单；空=扫描 `strategies/*.js` |
 | `LAIKA_SEATS` | 0 | 额外加入几个 Laika 机器人 |
+| `HUMAN_SEATS` | 1 | 为浏览器玩家预留的席位；0 = 纯观战（容量与 v1 一致） |
 | `MAP_SEED` | tank-trouble | 地图种子 |
 | `MAP_STYLE` | maze | 地图风格：`maze` 迷宫（默认，角落出生）/ `open` 开阔混战（实机与 validate/tournament 共用） |
 | `LOG_DIR` | ./logs | 对局事件 JSONL 目录 |
@@ -396,6 +406,8 @@ npm run freeze -- --check
 | 6 | 沙箱异常 | 死循环触发超时；连续错误后停用；引擎不崩 |
 | 7 | 策略视图 | 完整墙体、全部坦克/子弹；修改快照不影响引擎 |
 | 8 | 观战页 | SSE 30Hz；侧栏显示每名选手键盘可视化、比分、战绩；音效开关可用 |
+| 9 | 加入战斗 | 点击 → 输入名字 → 对局重置并自动开局；方向键/WASD 移动、空格连发；刷新页面仍可操控；退出后席位释放；关闭页面 1s 内坦克停车 |
+| 10 | `HUMAN_SEATS=0` | 加入按钮禁用，容量与观战行为与 v1 一致 |
 
 ---
 
@@ -415,6 +427,7 @@ tank/
 │   ├── config.js
 │   ├── server.js
 │   ├── views.js
+│   ├── human-seats.js
 │   ├── game/{constants,map,entities,engine}.js
 │   └── strategy/{sandbox,loader,arena,manifest}.js
 ├── scripts/{validate,tournament,freeze,cli-utils}.js

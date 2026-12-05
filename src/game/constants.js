@@ -200,3 +200,9 @@ export const STRATEGY = {
 
 export const THROTTLES = ['forward', 'backward', 'stop'];
 export const TURNS = ['left', 'right', 'none'];
+
+// 人类席位：浏览器通过 /api/input 刷新按键状态；超过 inputStaleMs 没有刷新就停车（失联保护）。
+export const HUMAN = {
+  inputStaleMs: 1000,
+  maxNameLength: 20,
+};

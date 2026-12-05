@@ -29,6 +29,7 @@ import {
   segmentDistance,
 } from '../src/game/map.js';
 import { GameEngine, normalizeDegrees } from '../src/game/engine.js';
+import { createHumanSeats } from '../src/human-seats.js';
 import { buildSpectatorSnapshot, buildStrategyView } from '../src/views.js';
 import { createStrategy } from '../src/strategy/sandbox.js';
 import { listStrategyFiles, loadStrategyFile } from '../src/strategy/loader.js';
@@ -1068,6 +1069,164 @@ test('normalizeDegrees 归一化', () => {
   assert.equal(normalizeDegrees(-180), 180);
   assert.equal(normalizeDegrees(540), 180);
   assert.equal(normalizeDegrees(0), 0);
+});
+
+// ---------------------------------------------------------------- 人类输入
+
+// 带递增时钟的推进：人类输入的失联判断依赖 now
+function advanceClock(engine, seconds, clock) {
+  const ticks = Math.max(1, Math.round(seconds / DT));
+  for (let i = 0; i < ticks; i++) {
+    clock.t += DT * 1000;
+    engine.tick(DT, clock.t);
+  }
+}
+
+function humanVersusBot() {
+  const engine = makeEngine();
+  engine.addBots(1);
+  const joined = engine.join({ name: '指挥官', human: true });
+  assert.equal(joined.ok, true);
+  const clock = { t: 1_000_000 };
+  advanceClock(engine, 3.2, clock);
+  assert.equal(engine.phase, PHASE.PLAYING);
+  return { engine, human: joined.player, clock };
+}
+
+test('人类按键映射：前进/转向、上下抵消、开火受冷却限制', () => {
+  const { engine, human, clock } = humanVersusBot();
+  assert.equal(human.human, true);
+  assert.equal(human.bot, false);
+  const x0 = human.tank.x;
+  const y0 = human.tank.y;
+
+  engine.setInput(human, { up: true, left: true, fire: true }, clock.t);
+  engine.tick(DT, clock.t);
+  assert.equal(human.tank.throttle, 'forward');
+  assert.equal(human.tank.turn, 'left');
+  assert.equal(engine.bullets.length, 1, 'fire 请求应产生子弹');
+  assert.match(human.lastAction, /^human: forward \+ left \+ fire$/);
+  engine.bullets = []; // 子弹反弹后可能打到自己，先清掉只测移动
+  advanceClock(engine, 0.5, clock);
+  const moved = Math.hypot(human.tank.x - x0, human.tank.y - y0);
+  assert.ok(moved < 110 * 0.5 + 1);
+  assert.ok(moved > 10, `坦克应在移动：moved=${moved.toFixed(2)}`);
+
+  engine.setInput(human, { up: true, down: true }, clock.t);
+  engine.tick(DT, clock.t);
+  assert.equal(human.tank.throttle, 'stop');
+
+  engine.setInput(human, { fire: true }, clock.t);
+  engine.tick(DT, clock.t);
+  assert.equal(engine.bullets.length, 1);
+  engine.bullets = [];
+  advanceClock(engine, 0.3, clock);
+  assert.equal(engine.bullets.length, 0, '冷却期内按住开火不应再出子弹');
+  advanceClock(engine, 0.3, clock);
+  assert.equal(engine.bullets.length, 1, '冷却结束后按住开火应自动连发');
+  engine.bullets = [];
+  engine.setInput(human, {}, clock.t);
+});
+
+test('人类输入失联保护：超过 1s 未刷新即停车，刷新后恢复', () => {
+  const { engine, human, clock } = humanVersusBot();
+  engine.setInput(human, { up: true }, clock.t);
+  engine.tick(DT, clock.t);
+  assert.equal(human.tank.throttle, 'forward');
+
+  advanceClock(engine, 1.1, clock);
+  assert.equal(human.tank.throttle, 'stop');
+  assert.equal(human.tank.turn, 'none');
+
+  engine.setInput(human, { right: true }, clock.t);
+  engine.tick(DT, clock.t);
+  assert.equal(human.tank.turn, 'right');
+  engine.setInput(human, {}, clock.t);
+});
+
+test('人类 + Laika 对局推进：阵亡计分、回合切换时清空输入', () => {
+  const { engine, human, clock } = humanVersusBot();
+  const bot = engine.joinedPlayers().find((p) => p.bot);
+  engine.setInput(human, { up: true }, clock.t);
+  advanceClock(engine, 1, clock);
+  assertTanksClearOfWalls(engine);
+
+  engine.killTank(human, { ownerId: bot.id });
+  engine.checkRoundEnd();
+  assert.equal(engine.phase, PHASE.ROUND_OVER);
+  assert.equal(bot.score, 1);
+  assert.equal(bot.kills, 1);
+
+  advanceClock(engine, 2.1, clock);
+  assert.equal(engine.phase, PHASE.COUNTDOWN);
+  assert.equal(human.input.up, false, '新回合不应带入上一回合按住的键');
+  assert.equal(human.tank.alive, true);
+});
+
+test('离开释放席位：同名可重新加入；中途离开只剩 1 人时回合结束', () => {
+  const engine = makeEngine();
+  engine.addBots(2);
+  const joined = engine.join({ name: '指挥官', human: true });
+  const clock = { t: 1_000_000 };
+  advanceClock(engine, 3.2, clock);
+  assert.equal(engine.phase, PHASE.PLAYING);
+
+  assert.equal(engine.leave(joined.player).ok, true);
+  assert.equal(engine.activeCount(), 2);
+  engine.tick(DT, clock.t);
+  assert.equal(engine.phase, PHASE.PLAYING, '还有两人，回合继续');
+
+  const again = engine.join({ name: '指挥官', human: true });
+  assert.equal(again.ok, true);
+  advanceClock(engine, 0.1, clock);
+  assert.equal(engine.activeCount(), 3);
+  engine.leave(again.player);
+  engine.leave(engine.joinedPlayers().find((p) => p.bot));
+  engine.tick(DT, clock.t);
+  assert.equal(engine.phase, PHASE.ROUND_OVER, '只剩 1 人时回合应结束');
+  assert.equal(engine.leave(again.player).ok, false);
+});
+
+test('人类席位 token：join/attach/input/leave，错误 token 返回 401', () => {
+  const engine = makeEngine();
+  const humans = createHumanSeats(engine);
+
+  const bad = humans.join('');
+  assert.equal(bad.ok, false);
+  assert.equal(bad.status, 409);
+  assert.equal(engine.activeCount(), 0, '加入失败不应改变对局');
+
+  const joined = humans.join('指挥官', { reset: true });
+  assert.equal(joined.ok, true);
+  assert.equal(typeof joined.token, 'string');
+  assert.ok(joined.token.length >= 32);
+  const human = engine.playerById(engine.joinedPlayers()[0].id);
+  assert.equal(human.human, true);
+
+  assert.equal(humans.attach(joined.token).ok, true);
+  assert.equal(humans.input(joined.token, { up: true }).ok, true);
+  assert.equal(human.input.up, true);
+
+  const denied = humans.input('not-a-token', { down: true });
+  assert.equal(denied.ok, false);
+  assert.equal(denied.status, 401);
+  assert.equal(human.input.down, false, '无效 token 不应改输入');
+
+  assert.equal(humans.leave(joined.token).ok, true);
+  assert.equal(engine.activeCount(), 0);
+  assert.equal(humans.attach(joined.token).status, 401);
+});
+
+test('观战快照标记 human 席位', () => {
+  const engine = makeEngine();
+  engine.join({ name: 'ai' });
+  engine.join({ name: '指挥官', human: true });
+  const snapshot = buildSpectatorSnapshot(engine);
+  const human = snapshot.players.find((p) => p.name === '指挥官');
+  const ai = snapshot.players.find((p) => p.name === 'ai');
+  assert.equal(human.human, true);
+  assert.equal(ai.human, false);
+  assert.equal(buildStrategyView(engine, engine.playerByName('ai')).tanks.length, 2, 'AI 观测里人类坦克与其他坦克一致');
 });
 
 // ---------------------------------------------------------------- 汇总

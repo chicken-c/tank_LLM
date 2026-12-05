@@ -2,6 +2,8 @@
 
 模型写一次策略代码，游戏服务器每 tick 调用它，浏览器实时观战。策略不是“每次问模型下一步怎么走”，而是模型产出的一个 JS 文件；比赛时模型不在回路里，所以坦克能按 **60Hz（16.7ms）** 反应。
 
+**v2 新增**：在页面点「加入战斗」，输入坦克名字，就能用键盘（方向键 / WASD + 空格）操控一辆自己的坦克，和各模型的策略同场对战。
+
 - 服务端：Node.js 原生 `http`，60Hz 固定步长权威模拟，SSE 推送
 - 策略：`strategies/*.js`，定义 `decide(obs, state)`
 - 正式验证基准：冻结版本的 [gemini-4-hydrogen.js](strategies/gemini-4-hydrogen.js)
@@ -20,6 +22,8 @@ LAIKA_SEATS=1 npm start
 ```
 
 打开 <http://localhost:3000>。示例策略 `strategies/example.js` 会和 Laika 打一场。
+
+想亲自下场：点击顶栏「加入战斗」，输入坦克名字，对局会重置并加入一辆你的坦克——方向键或 `WASD` 移动 / 转向，空格开火（按住连发）。再点「退出战斗」即可回到观战。
 
 也可以放两个以上策略文件，服务器启动时自动加载：
 
@@ -100,7 +104,8 @@ npm run freeze -- --check
 ## 规则速览
 
 - 场地 1280×800，默认**迷宫地图**（递归分割、墙留门洞，四角出生）；`MAP_STYLE=open` 可切到开阔混战图（中心出生）。墙厚 8px，墙不可摧毁。
-- 至少 2 辆坦克，席位不设硬上限：`strategies/*.js` 全部入场，`LAIKA_SEATS` 计入同场人数；可用 `MAX_PLAYERS` 限制。坦克半径 14px，速度 110px/s，转速 150°/s，开火冷却 0.5s。
+- 至少 2 辆坦克，席位不设硬上限：`strategies/*.js` 全部入场，`LAIKA_SEATS` 计入同场人数，另为玩家预留 `HUMAN_SEATS` 个席位；可用 `MAX_PLAYERS` 限制。坦克半径 14px，速度 110px/s，转速 150°/s，开火冷却 0.5s。
+- 人类席位与 AI 坦克规则完全相同；关闭页面或断开超过 1s，坦克自动停车。
 - 子弹 320px/s、半径 4px、最多反弹 5 次、一击必杀；0 次反弹不会伤到自己，反弹后可以。
 - 单回合 60s；活到最后得 1 分；超时/同归于尽平局。
 - 先到 `SCORE_TO_WIN`（默认 5）分赢得整场；验证和锦标赛里 1 局 = 1 回合。
@@ -123,6 +128,7 @@ npm run freeze -- --check
 | `AUTO_START` | 1 | 满 2 人自动开始 |
 | `STRATEGY_ROSTER` | 空 | 逗号分隔的策略名单；留空扫描 `strategies/*.js` |
 | `LAIKA_SEATS` | 0 | 额外加入几个内置 Laika 机器人 |
+| `HUMAN_SEATS` | 1 | 为浏览器玩家预留的席位；0 = 纯观战 |
 | `MAP_SEED` | tank-trouble | 地图种子 |
 | `MAP_STYLE` | maze | 地图风格：`maze` 迷宫 / `open` 开阔混战 |
 | `LOG_DIR` | ./logs | 对局事件 JSONL 目录 |
@@ -151,7 +157,7 @@ strategies/*.js ──加载/编译──┐
 
 - `src/game/engine.js` 是唯一权威状态源，纯逻辑、不依赖 IO。
 - `src/strategy/sandbox.js` 把策略源码放进 vm，每 tick 传入 JSON 快照，返回虚拟按键。
-- `src/server.js` 只做名单加载、路由、SSE 和步长累加。
+- `src/server.js` 只做名单加载、路由、SSE 和步长累加；人类席位的加入 / 按键 / 退出由 `src/human-seats.js` 以 token 管理，按键只是刷新 `player.input`，不绕过引擎。
 - `npm run validate` / `npm run tournament` 不经过 HTTP，直接用引擎跑无头评测。
 
 ---
@@ -172,6 +178,7 @@ tank/
 │   ├── config.js
 │   ├── server.js
 │   ├── views.js
+│   ├── human-seats.js            # 人类席位 token 管理
 │   ├── game/{constants,map,entities,engine}.js
 │   └── strategy/{sandbox,loader,arena,manifest}.js
 ├── scripts/{validate,tournament,freeze,cli-utils}.js

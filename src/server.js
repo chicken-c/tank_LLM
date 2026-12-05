@@ -5,6 +5,7 @@ import path from 'node:path';
 import { config } from './config.js';
 import { DT, MAP_LABELS, TICK_HZ } from './game/constants.js';
 import { GameEngine } from './game/engine.js';
+import { createHumanSeats } from './human-seats.js';
 import { listStrategyFiles, loadStrategyFile } from './strategy/loader.js';
 import { buildSpectatorSnapshot } from './views.js';
 
@@ -23,12 +24,12 @@ try {
 
 // ---------- 引擎 ----------
 
-// 席位默认不限制：策略文件全部入场，LAIKA_SEATS 也计入容量。
+// 席位默认不限制：策略文件全部入场，LAIKA_SEATS 计入容量，并为浏览器玩家预留 HUMAN_SEATS。
 const files = listStrategyFiles(config.strategyRoster, config.root);
 const capacity =
   config.maxPlayers > 0
     ? Math.max(2, config.maxPlayers)
-    : Math.max(2, files.length + config.laikaSeats);
+    : Math.max(2, files.length + config.laikaSeats + config.humanSeats);
 
 const engine = new GameEngine({
   seed: config.mapSeed,
@@ -48,8 +49,12 @@ const engine = new GameEngine({
   },
 });
 console.log(
-  `[strategy] 席位上限 ${capacity}${config.maxPlayers > 0 ? '（MAX_PLAYERS）' : '（自动）'}`,
+  `[strategy] 席位上限 ${capacity}${config.maxPlayers > 0 ? '（MAX_PLAYERS）' : '（自动）'}，其中人类席位 ${config.humanSeats}`,
 );
+
+// ---------- 人类席位 ----------
+
+const humans = createHumanSeats(engine);
 
 // ---------- 加载策略名单 ----------
 
@@ -100,9 +105,13 @@ if (engine.activeCount() < 2) {
 
 const sseClients = new Set();
 
+function snapshot(options) {
+  return { ...buildSpectatorSnapshot(engine, options), humanSeats: config.humanSeats };
+}
+
 function broadcast() {
   if (sseClients.size === 0) return;
-  const payload = `data: ${JSON.stringify(buildSpectatorSnapshot(engine))}\n\n`;
+  const payload = `data: ${JSON.stringify(snapshot())}\n\n`;
   for (const res of sseClients) {
     try {
       res.write(payload);
@@ -121,7 +130,7 @@ function handleEvents(req, res) {
   });
   res.write('retry: 1000\n\n');
   res.write(
-    `data: ${JSON.stringify(buildSpectatorSnapshot(engine, { includeMap: true }))}\n\n`,
+    `data: ${JSON.stringify(snapshot({ includeMap: true }))}\n\n`,
   );
 
   sseClients.add(res);
@@ -251,6 +260,31 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, engine.reset());
   }
 
+  // 人类席位：加入时重置对局，新坦克从下一回合开始参战
+  if (req.method === 'POST' && pathname === '/api/join') {
+    const body = await readJson(req);
+    const result = humans.join(body.name, { reset: true });
+    return sendJson(res, result.ok ? 200 : result.status ?? 400, result);
+  }
+
+  if (req.method === 'POST' && pathname === '/api/attach') {
+    const body = await readJson(req);
+    const result = humans.attach(body.token);
+    return sendJson(res, result.ok ? 200 : result.status ?? 400, result);
+  }
+
+  if (req.method === 'POST' && pathname === '/api/input') {
+    const body = await readJson(req);
+    const result = humans.input(body.token, body.keys);
+    return sendJson(res, result.ok ? 200 : result.status ?? 400, result);
+  }
+
+  if (req.method === 'POST' && pathname === '/api/leave') {
+    const body = await readJson(req);
+    const result = humans.leave(body.token);
+    return sendJson(res, result.ok ? 200 : result.status ?? 400, result);
+  }
+
   return sendJson(res, 404, { ok: false, error: '未知接口' });
 }
 
@@ -307,6 +341,7 @@ server.listen(config.port, config.host, () => {
   console.log('  大模型坦克大战 · 策略竞技场');
   console.log(`  观战页面  http://${shown}:${config.port}`);
   console.log(`  参赛者    ${engine.activeCount()} 人（${TICK_HZ}Hz 决策）`);
+  if (config.humanSeats > 0) console.log('  人类席位  点击页面「加入战斗」用键盘操控坦克');
   console.log(`  规则      先到 ${config.scoreToWin} 分获胜，单回合 ${config.roundSeconds}s`);
   console.log(`  地图      ${MAP_LABELS[config.mapStyle] ?? config.mapStyle}`);
   console.log('');
