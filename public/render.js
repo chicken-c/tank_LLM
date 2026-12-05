@@ -14,6 +14,8 @@ const phasePillEl = document.getElementById('phase-pill');
 const connEl = document.getElementById('conn');
 const playersEl = document.getElementById('players');
 const playerCountEl = document.getElementById('player-count');
+const arenaFrameEl = document.querySelector('.arena-frame');
+const sidebarEl = document.querySelector('.sidebar');
 const toastEl = document.getElementById('toast');
 const btnStart = document.getElementById('btn-start');
 const btnPause = document.getElementById('btn-pause');
@@ -190,6 +192,7 @@ function syncRoster(state) {
     cards.set(player.seat, card);
     playersEl.append(card.root);
   }
+  requestAnimationFrame(syncSidebarHeight);
 }
 
 function updateCards(state) {
@@ -545,6 +548,33 @@ window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   toggleSound();
 });
+
+// ---------- 侧栏与地图等高 ----------
+
+const stackedLayout = window.matchMedia('(max-width: 820px)');
+
+function syncSidebarHeight() {
+  if (!arenaFrameEl || !sidebarEl) return;
+  if (stackedLayout.matches) {
+    sidebarEl.style.height = '';
+    return;
+  }
+  const h = arenaFrameEl.getBoundingClientRect().height;
+  if (!(h > 0)) {
+    sidebarEl.style.height = '';
+    return;
+  }
+  sidebarEl.style.height = `${Math.round(h)}px`;
+  // 窄屏下地图较矮、卡片放不下时，退回自适应高度，优先保证 6 人全部可见
+  if (playersEl && playersEl.scrollHeight > playersEl.clientHeight + 1) {
+    sidebarEl.style.height = '';
+  }
+}
+
+if (arenaFrameEl) new ResizeObserver(syncSidebarHeight).observe(arenaFrameEl);
+window.addEventListener('resize', syncSidebarHeight);
+stackedLayout.addEventListener('change', syncSidebarHeight);
+syncSidebarHeight();
 
 // ---------- 启动 ----------
 

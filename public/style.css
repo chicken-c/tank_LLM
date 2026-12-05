@@ -221,7 +221,7 @@ button {
 .stage {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 18px;
 }
 
@@ -289,13 +289,20 @@ button {
 /* ---------- 侧栏 ---------- */
 
 .sidebar {
+  position: relative;
   min-height: 0;
+  align-self: center;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
+/* 标题与图例挂在面板上下方的空白里，让 6 张卡片正好和地图等高 */
 .panel-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -334,7 +341,8 @@ button {
 
 .player {
   --c: var(--ink);
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-height: min-content;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -406,6 +414,9 @@ button {
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .player-error {
@@ -427,7 +438,7 @@ button {
 
 .arrows {
   display: grid;
-  grid-template-columns: repeat(3, 32px);
+  grid-template-columns: repeat(3, 30px);
   grid-template-rows: repeat(2, 28px);
   gap: 4px;
 }
@@ -479,8 +490,8 @@ button {
 
 .key.fire {
   flex: none;
-  width: 64px;
-  padding: 0 4px;
+  width: 60px;
+  padding: 0 3px;
   font-size: 12px;
   letter-spacing: 0.16em;
   text-indent: 0.16em;
@@ -529,10 +540,14 @@ button {
 }
 
 .legend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  padding: 2px 2px 0;
+  padding: 0 2px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -586,19 +601,24 @@ button {
     grid-row: 2;
   }
   .stage {
-    grid-template-columns: minmax(0, 1fr) 272px;
+    grid-template-columns: minmax(0, 1fr) 320px;
   }
   .player {
-    padding: 8px 10px;
+    padding: 6px 10px;
     column-gap: 8px;
   }
   .arrows {
     grid-template-columns: repeat(3, 27px);
-    grid-template-rows: repeat(2, 25px);
+    grid-template-rows: repeat(2, 22px);
+    gap: 3px;
+  }
+  .key {
+    font-size: 11px;
+    border-radius: 6px;
   }
   .key.fire {
-    width: 54px;
-    font-size: 11px;
+    width: 52px;
+    font-size: 10px;
   }
 }
 
@@ -618,6 +638,13 @@ button {
   }
   .arena-frame {
     width: 100%;
+  }
+  .sidebar {
+    align-self: stretch;
+  }
+  .panel-title,
+  .legend {
+    position: static;
   }
   .players {
     overflow: visible;
