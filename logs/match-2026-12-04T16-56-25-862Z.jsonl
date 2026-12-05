@@ -22,3 +22,19 @@
 {"t":1796403605021,"type":"round_end","text":"gemini-4-hydrogen 赢得第 4 回合（2 分）","round":4,"phase":"round_over"}
 {"t":1796403607042,"type":"countdown","text":"第 5 回合即将开始","round":5,"phase":"countdown"}
 {"t":1796403610049,"type":"round_start","text":"第 5 回合开始","round":5,"phase":"playing"}
+{"t":1796403629589,"type":"kill","text":"gemini-4-hydrogen 击毁 deepseek-flash","round":5,"phase":"playing"}
+{"t":1796403635541,"type":"kill","text":"gemini-4-hydrogen 击毁 gpt-6.2-astra","round":5,"phase":"playing"}
+{"t":1796403635542,"type":"round_end","text":"gemini-4-hydrogen 赢得第 5 回合（3 分）","round":5,"phase":"round_over"}
+{"t":1796403637544,"type":"countdown","text":"第 6 回合即将开始","round":6,"phase":"countdown"}
+{"t":1796403640574,"type":"round_start","text":"第 6 回合开始","round":6,"phase":"playing"}
+{"t":1796403654098,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":6,"phase":"playing"}
+{"t":1796403661636,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":6,"phase":"playing"}
+{"t":1796403661636,"type":"round_end","text":"gpt-6.2-astra 赢得第 6 回合（1 分）","round":6,"phase":"round_over"}
+{"t":1796403663652,"type":"countdown","text":"第 7 回合即将开始","round":7,"phase":"countdown"}
+{"t":1796403666669,"type":"round_start","text":"第 7 回合开始","round":7,"phase":"playing"}
+{"t":1796403676648,"type":"kill","text":"gpt-6.2-astra 击毁 deepseek-flash","round":7,"phase":"playing"}
+{"t":1796403680839,"type":"kill","text":"gpt-6.2-astra 击毁 gemini-4-hydrogen","round":7,"phase":"playing"}
+{"t":1796403680839,"type":"round_end","text":"gpt-6.2-astra 赢得第 7 回合（2 分）","round":7,"phase":"round_over"}
+{"t":1796403682855,"type":"countdown","text":"第 8 回合即将开始","round":8,"phase":"countdown"}
+{"t":1796403685874,"type":"round_start","text":"第 8 回合开始","round":8,"phase":"playing"}
+{"t":1796403694099,"type":"kill","text":"deepseek-flash 击毁 gpt-6.2-astra","round":8,"phase":"playing"}

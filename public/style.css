@@ -221,7 +221,7 @@ button {
 .stage {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 18px;
 }
 
@@ -317,7 +317,7 @@ button {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding-right: 2px;
   scrollbar-width: thin;
 }
@@ -334,7 +334,17 @@ button {
 
 .player {
   --c: var(--ink);
-  padding: 12px 14px 14px;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head pad"
+    "sub  pad"
+    "err  pad";
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  padding: 9px 12px 9px 14px;
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -346,9 +356,10 @@ button {
 }
 
 .player-head {
+  grid-area: head;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -382,21 +393,24 @@ button {
 }
 
 .player-score {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  margin-left: auto;
 }
 
 .player-sub {
-  margin: 3px 0 10px 18px;
+  grid-area: sub;
+  margin-top: 3px;
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .player-error {
-  margin: -4px 0 10px 18px;
+  grid-area: err;
+  margin-top: 3px;
   font-size: 11px;
   color: var(--red);
   word-break: break-all;
@@ -405,15 +419,16 @@ button {
 /* 键盘 */
 
 .pad {
+  grid-area: pad;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: stretch;
 }
 
 .arrows {
   display: grid;
-  grid-template-columns: repeat(3, 34px);
-  grid-template-rows: repeat(2, 30px);
+  grid-template-columns: repeat(3, 32px);
+  grid-template-rows: repeat(2, 28px);
   gap: 4px;
 }
 
@@ -463,9 +478,12 @@ button {
 }
 
 .key.fire {
-  flex: 1 1 auto;
+  flex: none;
+  width: 64px;
+  padding: 0 4px;
   font-size: 12px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
   overflow: hidden;
 }
 
@@ -568,7 +586,19 @@ button {
     grid-row: 2;
   }
   .stage {
-    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-columns: minmax(0, 1fr) 272px;
+  }
+  .player {
+    padding: 8px 10px;
+    column-gap: 8px;
+  }
+  .arrows {
+    grid-template-columns: repeat(3, 27px);
+    grid-template-rows: repeat(2, 25px);
+  }
+  .key.fire {
+    width: 54px;
+    font-size: 11px;
   }
 }
 
