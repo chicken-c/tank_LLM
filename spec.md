@@ -267,9 +267,23 @@ function decide(obs, state) {
   "bullets": [{ "x": 100, "y": 200, "angle": 0.7, "bouncesLeft": 4 }],
   "particles": [],
   "events": [{ "t": 1730000000000, "type": "kill", "text": "claude 击毁 gpt" }],
+  // 仅 phase = "match_over" 时出现；其余阶段为 undefined
+  "summary": {
+    "winner": "claude",
+    "rounds": 5,
+    "durationSec": 161,
+    "players": [{
+      "seat": 0, "name": "claude", "color": "#2a9d5c",
+      "score": 5, "kills": 7, "deaths": 2, "suicides": 0,
+      "human": false, "bot": false, "rank": 1
+    }]
+  },
   "map": { "walls": [[0, 0, 1280, 0], "..."] }
 }
 ```
+
+- `kills` / `deaths` / `suicides` 是**按场统计**：每场第一回合开始（`beginMatch`）清零，重开一场不会带入上一场数据。
+- `summary.players` 按积分 → 击杀 → 死亡少 → 席位排序，`rank` 从 1 开始；`durationSec` 为本场开始（第一回合倒计时）到结束的模拟时间。
 
 `map.walls` 仅在连接建立时发送一次。
 
@@ -319,6 +333,7 @@ function decide(obs, state) {
 - 主画布：白色场地 + 深灰墙线 + 坦克 + 黑点子弹 + 爆炸粒子 + 炮口火光 + 名称；自己的坦克带虚线描边环。
 - 右侧选手卡：色块、名称、比分、击杀/阵亡/自毁、策略错误；人类席位带「你」标签；键盘可视化 ↑↓←→ 对应快照 `throttle`/`turn`，开火键在检测到开火时闪烁，底条为装填进度（`cooldown / fireCooldown`）。
 - 开火检测：同一回合内 `cooldown` 跳升即视为开火；`alive` 由真变假视为击毁。
+- 赛后小结（v3）：整场结束（`match_over`）时中央弹层换成小结卡片——冠军、回合数、用时、名次表（积分/击杀/死亡/自杀），人类席位整行高亮并显示「你排第 N / M 名」，底部「再来一局」直接调 `/api/start`。数据全部来自快照 `summary`，前端不自行累计。
 - 音效：`public/sound.js` 用 Web Audio 合成开火与击毁声，按坦克横坐标左右声像；默认关闭，需用户手势开启。
 - 快照 30Hz 到达；键盘卡片按帧原地更新，顶栏/覆盖层节流，Canvas 用 `requestAnimationFrame` 绘制。
 - 所有用户可控文本用 `textContent`/DOM API 渲染，禁止拼 `innerHTML`。
@@ -334,7 +349,7 @@ npm run validate -- --strategy strategies/claude.js --games 10 \
   --seed 20260101 --out validation/claude.json
 ```
 
-- 对手固定为 `strategies/gemini-4-hydrogen.js`，开赛前校验基准 SHA-256，报告记录对手及其哈希。不能用基准与自己对战。
+- 对手固定为 `strategies/gemini.js`（原名 `gemini-4-hydrogen`），开赛前校验基准 SHA-256，报告记录对手及其哈希。不能用基准与自己对战。
 - 1 局 = 1 回合；每局轮换出生位；固定种子序列。
 - 报告：胜/平/负、胜率、击杀、死亡、自杀、错误、超时、平均/最大耗时、sha256。
 - 近距离对峙统计 `standoff`（每局 `players[]` 与 `summary[]` 均有，只读不影响模拟；阈值见 `STANDOFF`）：`closeSec` 与最近敌车射线通且 ≤200px 的秒数；`aimedSec` 其中冷却就绪且炮管误差 ≤ 0.5×asin(18/d) 的秒数；`heldSec` 其中未开火的秒数；`longestQuietSec` 近距有射线时最长连续不开火秒数（汇总取最大）。
@@ -399,13 +414,13 @@ npm run freeze -- --check
 | # | 场景 | 期望 |
 |---|---|---|
 | 1 | `npm run selftest` | 地图/物理/回合/沙箱/评测/冻结断言全绿 |
-| 2 | `LAIKA_SEATS=1 npm start` | 示例策略和 Laika 自动开局，页面正常渲染 |
+| 2 | `STRATEGY_ROSTER=strategies/example.js LAIKA_SEATS=1 npm start` | 示例策略和 Laika 自动开局，页面正常渲染 |
 | 3 | `npm run validate -- --strategy strategies/example.js --games 10` | 输出 10 局结果与汇总，退出码 0 |
 | 4 | `npm run tournament -- --games 10` | 两个以上策略时输出 1v1 矩阵和混战排名 |
 | 5 | `npm run freeze && npm run freeze -- --check` | 生成清单并通过校验；改文件后校验失败 |
 | 6 | 沙箱异常 | 死循环触发超时；连续错误后停用；引擎不崩 |
 | 7 | 策略视图 | 完整墙体、全部坦克/子弹；修改快照不影响引擎 |
-| 8 | 观战页 | SSE 30Hz；侧栏显示每名选手键盘可视化、比分、战绩；音效开关可用 |
+| 8 | 观战页 | SSE 30Hz；侧栏显示每名选手键盘可视化、比分、战绩；音效开关可用；整场结束后弹出赛后小结（名次表）与「再来一局」 |
 | 9 | 加入战斗 | 点击 → 输入名字 → 对局重置并自动开局；方向键/WASD 移动、空格连发；刷新页面仍可操控；退出后席位释放；关闭页面 1s 内坦克停车 |
 | 10 | `HUMAN_SEATS=0` | 加入按钮禁用，容量与观战行为与 v1 一致 |
 

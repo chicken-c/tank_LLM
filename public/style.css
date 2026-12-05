@@ -297,6 +297,133 @@ button {
   color: var(--red);
 }
 
+/* ---------- 赛后小结 ---------- */
+
+.overlay .summary {
+  pointer-events: auto;
+  width: min(620px, 90%);
+  max-height: 88%;
+  overflow: auto;
+  padding: 20px 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 20px 50px rgba(28, 29, 33, 0.18);
+  text-align: left;
+}
+
+.summary-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.summary-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.summary-title {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 0.02em;
+}
+
+.summary-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.summary-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-table th {
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.summary-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.summary-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.summary-table th.rank,
+.summary-table td.rank {
+  width: 52px;
+  text-align: left;
+}
+
+.summary-table .score,
+.summary-table .kills,
+.summary-table .deaths,
+.summary-table .suicides {
+  width: 56px;
+  text-align: right;
+}
+
+.summary-table td.score {
+  font-weight: 600;
+}
+
+.summary-table tr.me td {
+  background: rgba(42, 157, 92, 0.08);
+}
+
+.summary-table tr.me td:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.summary-table tr.me td:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.row-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--muted));
+  vertical-align: 1px;
+}
+
+.row-tag {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.summary-table tr.me .row-tag {
+  color: var(--green);
+}
+
+.summary-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
 /* ---------- 侧栏 ---------- */
 
 .sidebar {

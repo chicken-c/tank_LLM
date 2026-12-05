@@ -4,9 +4,11 @@
 
 **v2 新增**：在页面点「加入战斗」，输入坦克名字，就能用键盘（方向键 / WASD + 空格）操控一辆自己的坦克，和各模型的策略同场对战。
 
+**v3 新增**：整场结束弹出赛后小结——名次表、每个人的积分 / 击杀 / 死亡、本场回合数与用时；下场玩过的话会直接告诉你「你排第几」，点「再来一局」即可续场。
+
 - 服务端：Node.js 原生 `http`，60Hz 固定步长权威模拟，SSE 推送
 - 策略：`strategies/*.js`，定义 `decide(obs, state)`
-- 正式验证基准：冻结版本的 [gemini-4-hydrogen.js](strategies/gemini-4-hydrogen.js)
+- 正式验证基准：冻结版本的 [gemini.js](strategies/gemini.js)（原名 `gemini-4-hydrogen`）
 - 赛制：与指定基准打 10 局验证、1v1 循环赛 + 全员混战、sha256 冻结
 - 前端：单页 Canvas 观战，无构建步骤
 
@@ -18,10 +20,12 @@
 
 ```bash
 npm install
-LAIKA_SEATS=1 npm start
+STRATEGY_ROSTER=strategies/example.js LAIKA_SEATS=1 npm start
 ```
 
 打开 <http://localhost:3000>。示例策略 `strategies/example.js` 会和 Laika 打一场。
+
+不指定名单时，服务器会加载 `strategies/` 下全部 `.js`（放几个就是几辆坦克）。
 
 想亲自下场：点击顶栏「加入战斗」，输入坦克名字，对局会重置并加入一辆你的坦克——方向键或 `WASD` 移动 / 转向，空格开火（按住连发）。再点「退出战斗」即可回到观战。
 
@@ -80,7 +84,7 @@ function decide(obs, state) {
 # 引擎 + 沙箱 + 评测自测（无网络，必须全绿）
 npm run selftest
 
-# 一个策略 vs gemini-4-hydrogen，10 局验证（固定种子、每局换出生位）
+# 一个策略 vs 冻结基准 gemini，10 局验证（固定种子、每局换出生位）
 npm run validate -- --strategy strategies/example.js --games 10 \
   --seed 20260101 --out validation/example.json
 

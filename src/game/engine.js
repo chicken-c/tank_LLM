@@ -111,6 +111,8 @@ export class GameEngine {
     this.nextBulletId = 1;
     this.nextBotNumber = 1;
     this.simTime = 0;
+    // 赛后小结用：本场比赛开始时刻（simTime），开局第一回合倒计时时写入
+    this.matchStartedAt = 0;
   }
 
   // ---------- 玩家管理 ----------
@@ -411,11 +413,23 @@ export class GameEngine {
 
   // ---------- 对局控制 ----------
 
+  /** 新一场比赛开始：清零按场统计，并记录开始时刻（比分由 start/reset 负责）。 */
+  beginMatch() {
+    this.matchStartedAt = this.simTime;
+    for (const player of this.joinedPlayers()) {
+      player.kills = 0;
+      player.deaths = 0;
+      player.suicides = 0;
+    }
+  }
+
   beginCountdown() {
     if (this.activeCount() < 2) {
       this.toWaiting();
       return false;
     }
+    // round 从 0 开始：这是新一场比赛的第一回合，战绩按场清零
+    if (this.round === 0) this.beginMatch();
     this.round += 1;
     this.roundWinner = null;
     this.matchWinner = null;

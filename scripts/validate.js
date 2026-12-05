@@ -40,7 +40,7 @@ if (expectHash && loaded.hash !== expectHash) {
 }
 
 const strategy = toParticipant(loaded);
-const baselineFile = 'strategies/gemini-4-hydrogen.js';
+const baselineFile = 'strategies/gemini.js';
 const baselineHash = 'cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15';
 const [baseline] = loadStrategyEntries([resolveFromRoot(baselineFile)]);
 if (!baseline.ok || baseline.hash !== baselineHash) {

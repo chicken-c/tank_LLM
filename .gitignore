@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# 运行与构建产物
+logs/
+tmp/
+tmp2/
+intro-video/out/
+intro-video/.cache/
+
+# 本地配置与系统文件
+.env
+.DS_Store

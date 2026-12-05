@@ -949,7 +949,7 @@ test('加载策略文件、扫描目录、拒绝超大文件', () => {
 });
 
 test('正式验证拒绝基准自对战', () => {
-  const run = spawnSync(process.execPath, ['scripts/validate.js', '--strategy', 'strategies/gemini-4-hydrogen.js'], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, ['scripts/validate.js', '--strategy', 'strategies/gemini.js'], { encoding: 'utf8' });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /自对战/);
 });
@@ -1227,6 +1227,93 @@ test('观战快照标记 human 席位', () => {
   assert.equal(human.human, true);
   assert.equal(ai.human, false);
   assert.equal(buildStrategyView(engine, engine.playerByName('ai')).tanks.length, 2, 'AI 观测里人类坦克与其他坦克一致');
+});
+
+// ---------------------------------------------------------------- 赛后小结
+
+console.log('\n赛后小结');
+
+test('整场结束生成小结：按积分排名，附本场统计与用时', () => {
+  const engine = makeEngine({ scoreToWin: 1 });
+  const [a, b] = joinAll(engine, ['ace', 'rookie']);
+  advance(engine, 3.05);
+  assert.equal(engine.phase, PHASE.PLAYING);
+
+  a.tank.x = 200;
+  a.tank.y = 400;
+  a.tank.angle = 0;
+  b.tank.x = 500;
+  b.tank.y = 400;
+  assert.equal(engine.fire(a).ok, true);
+  advance(engine, 1);
+  assert.equal(engine.matchWinner, 'ace');
+
+  advance(engine, 2.1);
+  assert.equal(engine.phase, PHASE.MATCH_OVER);
+
+  const snap = buildSpectatorSnapshot(engine);
+  const summary = snap.summary;
+  assert.ok(summary, 'match_over 快照应带 summary');
+  assert.equal(summary.winner, 'ace');
+  assert.equal(summary.rounds, 1);
+  assert.ok(summary.durationSec > 0, `durationSec ${summary.durationSec}`);
+  assert.equal(summary.players[0].name, 'ace');
+  assert.equal(summary.players[0].rank, 1);
+  assert.equal(summary.players[0].score, 1);
+  assert.equal(summary.players[0].kills, 1);
+  assert.equal(summary.players[1].name, 'rookie');
+  assert.equal(summary.players[1].rank, 2);
+  assert.equal(summary.players[1].deaths, 1);
+});
+
+test('小结只在本场有效：重新开赛清零击杀、比赛进行中无 summary', () => {
+  const engine = makeEngine({ scoreToWin: 1 });
+  const [a, b] = joinAll(engine, ['ace', 'rookie']);
+  advance(engine, 3.05);
+  a.tank.x = 200;
+  a.tank.y = 400;
+  a.tank.angle = 0;
+  b.tank.x = 500;
+  b.tank.y = 400;
+  engine.fire(a);
+  advance(engine, 3.5);
+  assert.equal(engine.phase, PHASE.MATCH_OVER);
+  assert.equal(a.kills, 1);
+
+  const started = engine.start();
+  assert.equal(started.ok, true);
+  assert.equal(engine.phase, PHASE.COUNTDOWN);
+  assert.equal(engine.playerByName('ace').kills, 0, '新一场按场统计清零');
+  assert.equal(engine.playerByName('ace').score, 0);
+  assert.equal(buildSpectatorSnapshot(engine).summary, undefined);
+});
+
+test('人类席位在小结里带排名与 human 标记', () => {
+  const engine = makeEngine({ autoStart: false });
+  engine.join({ name: 'ai' });
+  engine.join({ name: '指挥官', human: true });
+  engine.phase = PHASE.MATCH_OVER;
+  engine.matchWinner = 'ai';
+  engine.round = 3;
+  engine.matchStartedAt = engine.simTime - 90;
+
+  const ai = engine.playerByName('ai');
+  ai.score = 2;
+  ai.kills = 3;
+  ai.deaths = 1;
+  const human = engine.playerByName('指挥官');
+  human.score = 1;
+  human.kills = 1;
+  human.deaths = 2;
+
+  const summary = buildSpectatorSnapshot(engine).summary;
+  assert.equal(summary.durationSec, 90);
+  assert.equal(summary.rounds, 3);
+  const me = summary.players.find((p) => p.human);
+  assert.ok(me, '小结合计包含 human 标记');
+  assert.equal(me.rank, 2);
+  assert.equal(summary.players[0].rank, 1);
+  assert.equal(summary.players[0].name, 'ai');
 });
 
 // ---------------------------------------------------------------- 汇总

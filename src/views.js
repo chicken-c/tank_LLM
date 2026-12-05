@@ -178,5 +178,45 @@ export function buildSpectatorSnapshot(engine, options = {}) {
   if (options.includeMap) {
     snapshot.map = { walls: engine.walls };
   }
+  // 整场结束才给赛后小结：按积分排名 + 按场统计
+  if (engine.phase === PHASE.MATCH_OVER) {
+    snapshot.summary = buildMatchSummary(engine);
+  }
   return snapshot;
+}
+
+/**
+ * 赛后小结：整场结束时按名次排列，统计口径是本场（beginMatch 起）。
+ * 排序：积分 → 击杀 → 死亡少 → 席位，保证结果稳定可复现。
+ * @param {import('./game/engine.js').GameEngine} engine
+ */
+export function buildMatchSummary(engine) {
+  const players = engine
+    .joinedPlayers()
+    .map((p) => ({
+      seat: p.seat,
+      name: p.name,
+      color: p.color,
+      score: p.score,
+      kills: p.kills,
+      deaths: p.deaths,
+      suicides: p.suicides,
+      human: Boolean(p.human),
+      bot: Boolean(p.bot),
+    }))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.kills - a.kills ||
+        a.deaths - b.deaths ||
+        a.seat - b.seat,
+    )
+    .map((p, index) => ({ ...p, rank: index + 1 }));
+
+  return {
+    winner: engine.matchWinner,
+    rounds: engine.round,
+    durationSec: Math.max(0, Math.round(engine.simTime - engine.matchStartedAt)),
+    players,
+  };
 }

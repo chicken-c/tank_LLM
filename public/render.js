@@ -326,6 +326,10 @@ function updateOverlay(state) {
       small: `第 ${state.round} 回合结束`,
     };
   } else if (state.phase === 'match_over') {
+    if (state.summary) {
+      renderSummary(state.summary);
+      return;
+    }
     content = {
       big: state.matchWinner ? `${state.matchWinner} 夺冠` : '比赛结束',
       small: '点击「再来一局」重新开始',
@@ -344,6 +348,82 @@ function updateOverlay(state) {
   overlayKey = key;
   overlayEl.className = `overlay${content.match ? ' match' : ''}`;
   overlayEl.replaceChildren(el('div', 'big', content.big), el('div', 'small', content.small));
+}
+
+function formatDuration(seconds) {
+  const total = Math.max(0, Math.round(seconds || 0));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return m > 0 ? `${m} 分 ${String(s).padStart(2, '0')} 秒` : `${s} 秒`;
+}
+
+/** 赛后小结：名次表 + 本场数据 + 再来一局。人类席位所在行高亮。 */
+function renderSummary(summary) {
+  const human = summary.players.find((p) => p.human);
+  const key = `summary|${summary.winner}|${summary.rounds}|${summary.players
+    .map((p) => `${p.seat}:${p.name}:${p.score}`)
+    .join(',')}`;
+  if (key === overlayKey) return;
+  overlayKey = key;
+  overlayEl.className = 'overlay match';
+
+  const panel = el('div', 'summary');
+
+  const head = el('div', 'summary-head');
+  head.append(el('span', 'summary-kicker', '赛后小结'));
+  head.append(el('h2', 'summary-title', summary.winner ? `${summary.winner} 夺冠` : '比赛结束'));
+
+  const facts = [`共 ${summary.rounds} 回合`, `用时 ${formatDuration(summary.durationSec)}`];
+  if (human) facts.push(`你排第 ${human.rank} / ${summary.players.length} 名 · ${human.score} 分`);
+  head.append(el('p', 'summary-sub', facts.join(' · ')));
+  panel.append(head);
+
+  const table = el('table', 'summary-table');
+  const headRow = el('tr');
+  for (const [label, cls] of [
+    ['名次', 'rank'],
+    ['选手', 'name'],
+    ['积分', 'score'],
+    ['击杀', 'kills'],
+    ['死亡', 'deaths'],
+    ['自杀', 'suicides'],
+  ]) {
+    headRow.append(el('th', cls, label));
+  }
+  const thead = el('thead');
+  thead.append(headRow);
+  table.append(thead);
+
+  const tbody = el('tbody');
+  for (const player of summary.players) {
+    const row = el('tr', player.human ? 'me' : '');
+    row.append(el('td', 'rank', String(player.rank)));
+
+    const nameCell = el('td', 'name');
+    const dot = el('span', 'row-dot');
+    dot.style.setProperty('--c', player.color);
+    nameCell.append(dot, el('span', 'row-name', player.name));
+    if (player.human) nameCell.append(el('span', 'row-tag', '你'));
+    else if (player.bot) nameCell.append(el('span', 'row-tag', 'LAIKA'));
+    row.append(nameCell);
+
+    row.append(el('td', 'score', String(player.score)));
+    row.append(el('td', 'kills', String(player.kills)));
+    row.append(el('td', 'deaths', String(player.deaths)));
+    row.append(el('td', 'suicides', String(player.suicides)));
+    tbody.append(row);
+  }
+  table.append(tbody);
+  panel.append(table);
+
+  const actions = el('div', 'summary-actions');
+  const restart = el('button', 'btn primary', '再来一局');
+  restart.type = 'button';
+  restart.addEventListener('click', () => btnStart.click());
+  actions.append(restart);
+  panel.append(actions);
+
+  overlayEl.replaceChildren(panel);
 }
 
 // ---------- 节流 UI ----------

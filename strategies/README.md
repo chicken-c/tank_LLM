@@ -1,6 +1,6 @@
 # strategies/
 
-每个 `.js` 文件就是一个参赛策略。服务器启动时默认加载本目录下所有 `.js`（最多 3 个），也可以用 `STRATEGY_ROSTER` 指定。
+每个 `.js` 文件就是一个参赛策略。服务器启动时默认加载本目录下所有 `.js`（不设硬上限，放几个就是几辆坦克），也可以用 `STRATEGY_ROSTER` 指定。
 
 ## 文件格式
 
@@ -37,7 +37,7 @@ function decide(obs, state) {
 ## 命令
 
 ```bash
-# 与指定基准 gemini-4-hydrogen 打 10 局验证
+# 与指定基准 gemini 打 10 局验证
 npm run validate -- --strategy strategies/example.js --games 10 --out validation/example.json
 
 # 全部策略的 1v1 循环赛 + 全员混战

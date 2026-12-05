@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-大模型坦克大战：本地策略竞技场。模型写一次 `strategies/*.js`，服务器 60Hz 执行，Canvas 观战；v2 起玩家可在页面「加入战斗」，用键盘操控一辆坦克与 AI 同场对战。无头 CLI 支持 10 局对冻结版 gemini-4-hydrogen 验证、1v1 循环赛 + 全员混战、sha256 冻结。规格以 [spec.md](spec.md) 为准；给参赛模型的同题提示词见 [prompts/PROMPT_template.md](prompts/PROMPT_template.md)。
+大模型坦克大战：本地策略竞技场。模型写一次 `strategies/*.js`，服务器 60Hz 执行，Canvas 观战；v2 起玩家可在页面「加入战斗」，用键盘操控一辆坦克与 AI 同场对战；v3 起整场结束弹出赛后小结（名次表 + 本场战绩）。无头 CLI 支持 10 局对冻结版 gemini 验证、1v1 循环赛 + 全员混战、sha256 冻结。规格以 [spec.md](spec.md) 为准；给参赛模型的同题提示词见 [prompts/PROMPT_template.md](prompts/PROMPT_template.md)。
 
 ## 常用命令
 
@@ -25,6 +25,7 @@ npm run freeze -- --check         # 校验冻结后是否被改动
 - 策略以 controller 注入引擎；引擎不 import 沙箱、loader、views，避免层反转。
 - 每 tick 顺序固定：**decide → 转向 → 移动 → 坦克分离 → 开火 → 子弹推进**；开火使用转向/移动后的位姿，改动顺序必须补测试。
 - 人类席位是第三种决策来源（`player.human`）：`/api/input` 只刷新 `player.input`，引擎每 tick 用与策略相同的映射转成油门/转向/开火；超过 `HUMAN.inputStaleMs` 未刷新即停车。无头评测不传 `human`，行为与 v1 一致。
+- 赛后小结：`kills`/`deaths`/`suicides` 是**按场统计**，每场第一回合由 `engine.beginMatch()` 清零并记录 `matchStartedAt`；`views.buildMatchSummary` 只在 `match_over` 快照里下发 `summary`，前端只渲染、不自行累计。
 - `src/server.js` 只做名单加载、路由、SSE 和步长累加（每轮最多 8 步），不写游戏规则；60Hz 模拟、约 30Hz 广播快照。
 - `src/views.js` 负责两种视图：策略完整观测 `buildStrategyView` 与观战快照 `buildSpectatorSnapshot`。
 - `src/strategy/sandbox.js` 在 `node:vm` 中运行策略；只传 JSON 快照与字符串，策略不能直接改引擎对象；禁用 `require`/`process`/`fetch`/`Date`/`console`，`Math.random` 必须种子化。
@@ -41,7 +42,7 @@ npm run freeze -- --check         # 校验冻结后是否被改动
 |---|---|
 | `src/config.js` | `.env` + 环境变量解析 |
 | `src/server.js` | 策略名单加载、HTTP API、SSE、主循环 |
-| `src/views.js` | 策略观测 / 观战快照（含 `human` 标记） |
+| `src/views.js` | 策略观测 / 观战快照（含 `human` 标记）/ 赛后小结 |
 | `src/human-seats.js` | 人类席位 token ↔ 玩家映射：join / attach / input / leave |
 | `src/game/map.js` | 开阔/迷宫地图生成、点线几何、导航网格 |
 | `src/game/engine.js` | 移动、子弹反弹、击杀、回合状态机、策略调度、Laika |
@@ -50,10 +51,10 @@ npm run freeze -- --check         # 校验冻结后是否被改动
 | `src/strategy/loader.js` | 策略文件读取、大小/路径校验、名单解析 |
 | `src/strategy/arena.js` | 无头 runGame / runSeries / 座位轮换 |
 | `src/strategy/manifest.js` | 冻结清单生成与校验 |
-| `scripts/validate.js` | 10 局对冻结版 gemini-4-hydrogen 验证 CLI |
+| `scripts/validate.js` | 10 局对冻结版 gemini 验证 CLI |
 | `scripts/tournament.js` | 1v1 循环赛 + 混战 CLI |
 | `scripts/freeze.js` | 冻结清单 CLI |
-| `public/render.js` | EventSource + 选手键盘卡片 + 开火检测 + Canvas 绘制 + 「加入战斗」与键盘操控 |
+| `public/render.js` | EventSource + 选手键盘卡片 + 开火检测 + Canvas 绘制 + 「加入战斗」与键盘操控 + 赛后小结弹层 |
 | `public/sound.js` | Web Audio 合成音效与开关偏好 |
 
 ## 修改指南

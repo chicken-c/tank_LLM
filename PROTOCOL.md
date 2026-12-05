@@ -29,7 +29,7 @@ validation/
 
 ## 3. 10 局验证
 
-每个待验证策略单独与 `strategies/gemini-4-hydrogen.js` 打 10 局。验证脚本锁定基准源码 SHA-256；文件缺失或版本不符时直接失败，不回退到 Laika。基准本身不做自对战验证。
+每个待验证策略单独与 `strategies/gemini.js`（原名 `gemini-4-hydrogen.js`）打 10 局。验证脚本锁定基准源码 SHA-256；文件缺失或版本不符时直接失败，不回退到 Laika。基准本身不做自对战验证。
 
 ```bash
 npm run validate -- \
