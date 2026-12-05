@@ -1,455 +1,761 @@
 /*
- 坦克策略（整体思路）
+ * GLM 坦克策略（单文件、纯 JavaScript、无依赖）
+ *
+ * 【怎样识别一次可命中的直射】
+ *  每个 tick 先按引擎顺序（转向 → 移动 → 分离）推算本 tick 动作执行后的炮口位姿，再从炮口出发，
+ *  按引擎的 3px 子步 + 墙面反弹精确模拟这一发子弹（最长 2.5s），对照敌车的 5 条假设轨迹：
+ *  静止 / 保持当前油门与转向 / 反向 / （静止时）起步前进、倒车。以下任一成立即扣扳机：
+ *  所有可行假设都被命中；距离 ≤70px 且打当前中心必中；敌车被墙顶住无法位移；
+ *  敌车炮口偏离我 >60° 来不及还击；敌车已稳定行驶 ≥0.2s 且提前量点被命中；200px 内打静止中心。
+ *  不数子弹、不等固定间隔，冷却交给引擎；只有炮口在墙里、或反弹弹会先打回自己时才放弃这一枪。
+ *  躲避动作选定后，仍用该动作执行后的位姿复核一次开火，不会因为在躲就整 tick 关火。
+ *
+ * 【近距离对峙怎样打破】
+ *  炮口已基本对准、200px 内有射线、冷却就绪却连续 1.2s 没开火（读秒阶段剩 20s 时为 0.6s；单纯没对准不算），进入 2.5s「绕轴」模式：
+ *  目标点选在敌车车尾轴线约 60px 处（车尾不可达则车头），持续 0.4s 才更新一次、不逐 tick 换边，
+ *  期间照样逐 tick 复核开火。交战时倾向贴近到 70~110px 的必中区：敌车冷却中或炮口没对准我时压近，
+ *  敌车就绪且对准我时保持 130px 并离开其炮线。
+ *
+ * 【没有射机时怎样换位】
+ *  被掩体挡住时沿 nextWaypoint 寻路（每 0.1s 刷新一次；返回 null 时按自由射线最长的一侧绕行并锁定 0.7s）；
+ *  每 6 tick 做一次镜像反射角 + 全向扫描的反弹瞄准（≤2 次反弹且不会先打回自己才采用，锁定的角度最多追 1.5s）；
+ *  16 tick 内净位移过小就倒车 + 转向脱困；同一目标长时间无射机就换绕行方向。
+ *
+ * 【运动决策】
+ *  枚举 21 种「油门 × 持续转向时长」的开环计划，各按引擎物理推演（有来弹时推到最后一颗来弹消失、最长 1.5s；无来弹时 0.4s），按
+ *  来弹命中（逐颗按真实反弹轨迹模拟，含自己的反弹弹）≫ 敌方炮线 > 开火机会 > 战术推进（寻路/控距/绕后）> 贴墙/贴脸/抖动
+ *  打分，取最优计划的首 tick 动作；全部计划都会被来弹打死时，开火机会决定动作。
+ *  有必中级射机时对准权重最大（炮口差 ≤12° 且 140px 内直接强制转向瞄准），不被贴墙/滞回项带偏。
+ *  混战中在飞子弹多于 8 颗时只模拟离我最近的 8 颗；卡住判定看 16 tick 窗口内的净位移（顶着墙左右抖动也算卡住）。
+ */
 
- 一、怎样识别一次可命中的直射
-   每个 tick 枚举 9 种候选动作（前进/停/倒车 × 左转/不转/右转）。对每个动作先推演本 tick 结束时的
-   位姿（先转向、再移动，与引擎顺序一致），再从该位姿的炮口出发逐子步模拟这一发子弹（含墙面反弹）：
-   - 敌车用「平滑净速度」提前量轨迹判断命中（前后抖动的敌车净速度≈0，所以不会追着瞬时速度翻转）；
-     同时要求「敌车原地不动」假设也命中（敌车持续单向运动时只看提前量）；
-   - 炮口不能在墙里；反弹后若会先打回自己，才放弃这一枪；
-   - 不数场上子弹、不设固定间隔，冷却完全交给引擎。
-   选定动作后，fire 就是该动作位姿下的开火判断——躲避动作也同样复核，不会因为在躲就关火。
-   来弹按每颗子弹的真实反弹轨迹模拟 1.5 秒，来弹躲不掉时所有动作同罚，开火加分决定动作（先开火）。
+var G_H = 90;    // 来弹推演长度（tick，1.5s）
+var G_EH = 150;  // 敌车假设轨迹长度（tick，2.5s）
+var G_MAXE = 8;  // 最多同时跟踪的敌车数
+var G_MAXB = 8;  // 最多模拟的在飞子弹数
+var G_DEG = Math.PI / 180;
+var G_R2D = 180 / Math.PI;
+// 开环计划：[油门(1 前进 / 0 停 / -1 倒车), 持续转向 tick 数（负 = 左转）]
+var G_PLANS = [
+  1, 0, 1, -12, 1, 12, 1, -30, 1, 30, 1, -90, 1, 90,
+  0, 0, 0, -12, 0, 12, 0, -30, 0, 30, 0, -90, 0, 90,
+  -1, 0, -1, -12, -1, 12, -1, -30, -1, 30, -1, -90, -1, 90,
+];
 
- 二、近距离对峙怎样打破
-   默认交战：炮管对准提前量并靠近到必中距离（约 75px）。若 210px 内有射线却连续约 1.6 秒没有开火，
-   进入「对峙」模式：选定敌车车尾（或车头）轴线上的点作为目标并持续 2.5 秒，不每 tick 换边，
-   沿途仍逐 tick 复核开火。读秒阶段（剩 20 秒内）更早进入该模式。
+function init(info) {
+  // 每回合 state 重置，缓存在首次 decide 时按 obs 构建
+}
 
- 三、没有射机（被掩体挡住）时怎样换位
-   看不到目标时沿引擎 nav 网格的 nextWaypoint 行驶（返回 null 时用自带的探路绕行并锁定 1 秒方向）；
-   每隔十余 tick 做一次 0–3 次反弹的角度扫描，找到能打中目标的反弹角度就转过去开火；
-   位置长时间不变就倒车+转向脱困，且几秒内没有射机、活动范围很小时也会强制换位。
+function gNoop() {
+  return { up: false, down: false, left: false, right: false, fire: false };
+}
 
- 四、相对 claude-sonnet 原版的修订
-   1) 反弹扫描与开火复核共用同一模拟上限（_SHOTMAX）。原版扫描 260 子步、复核只有 200 子步：弹道长于
-      约 530px 的反弹角度「扫得到却打不出」，而扫描结果又会不断给 bounce 模式续期，车会停在原地
-      既不开火也不寻路（实测对静止目标整局 0 发）。
-   2) bounce 模式加保险：已转到位、当前及相邻两个可到达朝向都过不了开火复核时，立刻放弃并拉黑该角度
-      2 秒，冷却一段时间（连续失败则逐次加长）再试下一次反弹；单个角度从选定起最多停留 1.5 秒。
-   3) 寻路时「原地不走也不转」超过 0.8 秒即视为卡住直接脱困。原版只统计「踩着油门却没动」，而被挡住时
-      评分更偏向停车，这个快检测几乎不会触发，只能等 4 秒的活动范围检测。
-*/
+function decide(obs, state) {
+  try {
+    return gDecide(obs, state);
+  } catch (err) {
+    if (typeof log === 'function') log('err', String((err && err.message) || err));
+    return gNoop();
+  }
+}
 
-var _TURN = 2.5, _STEP = 110 / 60, _BL = 320 / 120; // 每 tick 转角、每 tick 位移、子弹子步长(px)
-var _SHOTMAX = 200; // 一发子弹最多模拟的子步数（=100 tick，与敌车预测轨迹等长）；反弹扫描与开火复核共用
-var _ACTS = [];
-(function () { for (var th = 1; th >= -1; th--) for (var tn = -1; tn <= 1; tn++) _ACTS.push([th, tn]); })();
+// ---------- 地图缓存：40px 网格 + 精确点到线段距离 ----------
 
-function _noop() { return { up: false, down: false, left: false, right: false, fire: false }; }
-
-function _buildWalls(walls, aw, ah) {
-  var n = walls.length, W = { n: n, x0: new Float64Array(n), y0: new Float64Array(n), x1: new Float64Array(n), y1: new Float64Array(n) };
-  var CS = 40, gw = Math.ceil(aw / CS), gh = Math.ceil(ah / CS), cells = [], i, c;
-  for (c = 0; c < gw * gh; c++) cells.push([]);
+function gBuildMap(S, walls, aw, ah) {
+  var n = walls.length, i;
+  var W = {
+    n: n,
+    x0: new Float64Array(n), y0: new Float64Array(n),
+    x1: new Float64Array(n), y1: new Float64Array(n),
+    vert: new Uint8Array(n), cs: 40,
+  };
+  var CS = 40;
+  var gw = Math.max(1, Math.ceil(aw / CS)), gh = Math.max(1, Math.ceil(ah / CS));
+  var cnt = new Int32Array(gw * gh + 1);
+  var cx0 = new Int32Array(n), cx1 = new Int32Array(n), cy0 = new Int32Array(n), cy1 = new Int32Array(n);
   for (i = 0; i < n; i++) {
     var w = walls[i];
-    W.x0[i] = Math.min(w[0], w[2]); W.x1[i] = Math.max(w[0], w[2]);
-    W.y0[i] = Math.min(w[1], w[3]); W.y1[i] = Math.max(w[1], w[3]);
-    var cx0 = Math.max(0, Math.floor((W.x0[i] - 19) / CS)), cx1 = Math.min(gw - 1, Math.floor((W.x1[i] + 19) / CS));
-    var cy0 = Math.max(0, Math.floor((W.y0[i] - 19) / CS)), cy1 = Math.min(gh - 1, Math.floor((W.y1[i] + 19) / CS));
-    for (var cy = cy0; cy <= cy1; cy++) for (var cx = cx0; cx <= cx1; cx++) cells[cy * gw + cx].push(i);
+    var x0 = w[0] < w[2] ? w[0] : w[2], x1 = w[0] < w[2] ? w[2] : w[0];
+    var y0 = w[1] < w[3] ? w[1] : w[3], y1 = w[1] < w[3] ? w[3] : w[1];
+    W.x0[i] = x0; W.y0[i] = y0; W.x1[i] = x1; W.y1[i] = y1;
+    W.vert[i] = x0 === x1 ? 1 : 0;
+    cx0[i] = Math.max(0, Math.floor((x0 - 24) / CS));
+    cx1[i] = Math.min(gw - 1, Math.floor((x1 + 24) / CS));
+    cy0[i] = Math.max(0, Math.floor((y0 - 24) / CS));
+    cy1[i] = Math.min(gh - 1, Math.floor((y1 + 24) / CS));
+    for (var cy = cy0[i]; cy <= cy1[i]; cy++) {
+      for (var cx = cx0[i]; cx <= cx1[i]; cx++) cnt[cy * gw + cx + 1]++;
+    }
   }
-  W.cs = CS; W.gw = gw; W.gh = gh; W.cells = cells;
-  return W;
-}
-// 点 (x,y) 是否落在「墙段外扩 e」的矩形里（e = 墙半厚4 + 物体半径，e ≤ 18）；返回墙编号或 -1
-function _hitWall(W, x, y, e) {
-  var cx = Math.floor(x / W.cs), cy = Math.floor(y / W.cs);
-  if (cx < 0) cx = 0; else if (cx >= W.gw) cx = W.gw - 1;
-  if (cy < 0) cy = 0; else if (cy >= W.gh) cy = W.gh - 1;
-  var l = W.cells[cy * W.gw + cx];
-  for (var k = 0; k < l.length; k++) {
-    var i = l[k];
-    if (x > W.x0[i] - e && x < W.x1[i] + e && y > W.y0[i] - e && y < W.y1[i] + e) return i;
+  for (i = 0; i < gw * gh; i++) cnt[i + 1] += cnt[i];
+  W.start = cnt;
+  W.items = new Int32Array(cnt[gw * gh]);
+  var fill = new Int32Array(gw * gh);
+  for (i = 0; i < n; i++) {
+    for (var cy2 = cy0[i]; cy2 <= cy1[i]; cy2++) {
+      for (var cx2 = cx0[i]; cx2 <= cx1[i]; cx2++) {
+        var c = cy2 * gw + cx2;
+        W.items[cnt[c] + fill[c]] = i;
+        fill[c]++;
+      }
+    }
   }
-  return -1;
-}
-function _blockedT(S, x, y) {
-  if (x < 14 || y < 14 || x > S.aw - 14 || y > S.ah - 14) return true;
-  return _hitWall(S.W, x, y, 18) >= 0;
+  W.gw = gw; W.gh = gh;
+  S.W = W;
 }
 
-// 子弹推进一个子步；碰墙反弹；超过 5 次反弹后再碰墙则消失（返回 false）
-function _adv(S, b) {
-  var W = S.W, nx = b.x + b.dx * _BL, ny = b.y + b.dy * _BL;
-  var i = _hitWall(W, nx, ny, 8);
-  if (i >= 0) {
-    if (b.n >= 5) return false;
-    b.n++;
-    var ox = !(b.x > W.x0[i] - 8 && b.x < W.x1[i] + 8), oy = !(b.y > W.y0[i] - 8 && b.y < W.y1[i] + 8);
-    if (ox && !oy) b.dx = -b.dx;
-    else if (oy && !ox) b.dy = -b.dy;
-    else {
-      var pX = Math.min(nx - (W.x0[i] - 8), W.x1[i] + 8 - nx), pY = Math.min(ny - (W.y0[i] - 8), W.y1[i] + 8 - ny);
-      if (pX < pY) b.dx = -b.dx; else if (pY < pX) b.dy = -b.dy; else { b.dx = -b.dx; b.dy = -b.dy; }
-    }
-    return true;
+function gWallD2(W, i, x, y) {
+  var dx, dy;
+  if (W.vert[i]) {
+    dx = x - W.x0[i];
+    dy = y < W.y0[i] ? W.y0[i] - y : (y > W.y1[i] ? y - W.y1[i] : 0);
+  } else {
+    dy = y - W.y0[i];
+    dx = x < W.x0[i] ? W.x0[i] - x : (x > W.x1[i] ? x - W.x1[i] : 0);
   }
-  b.x = nx; b.y = ny;
-  if (b.x < 4) { if (b.n >= 5) return false; b.n++; b.x = 4; b.dx = Math.abs(b.dx); }
-  else if (b.x > S.aw - 4) { if (b.n >= 5) return false; b.n++; b.x = S.aw - 4; b.dx = -Math.abs(b.dx); }
-  if (b.y < 4) { if (b.n >= 5) return false; b.n++; b.y = 4; b.dy = Math.abs(b.dy); }
-  else if (b.y > S.ah - 4) { if (b.n >= 5) return false; b.n++; b.y = S.ah - 4; b.dy = -Math.abs(b.dy); }
+  return dx * dx + dy * dy;
+}
+
+// 点 (x,y) 是否落在离某墙中心线 sqrt(r2) 以内；返回 0 / 1 竖墙 / 2 横墙 / 3 两者
+function gHitMask(S, x, y, r2) {
+  var W = S.W, cx = Math.floor(x / W.cs), cy = Math.floor(y / W.cs);
+  if (cx < 0) cx = 0; else if (cx >= W.gw) cx = W.gw - 1;
+  if (cy < 0) cy = 0; else if (cy >= W.gh) cy = W.gh - 1;
+  var c = cy * W.gw + cx, s = W.start[c], e = W.start[c + 1], mask = 0;
+  for (var k = s; k < e; k++) {
+    var i = W.items[k];
+    if (gWallD2(W, i, x, y) < r2) {
+      mask |= W.vert[i] ? 1 : 2;
+      if (mask === 3) break;
+    }
+  }
+  return mask;
+}
+
+function gBlocked(S, x, y) {
+  return gHitMask(S, x, y, S.tankR2) !== 0;
+}
+
+// 到最近墙中心线的距离（只看当前格）
+function gWallDist(S, x, y) {
+  var W = S.W, cx = Math.floor(x / W.cs), cy = Math.floor(y / W.cs);
+  if (cx < 0) cx = 0; else if (cx >= W.gw) cx = W.gw - 1;
+  if (cy < 0) cy = 0; else if (cy >= W.gh) cy = W.gh - 1;
+  var c = cy * W.gw + cx, s = W.start[c], e = W.start[c + 1], best = 1e9;
+  for (var k = s; k < e; k++) {
+    var d2 = gWallD2(W, W.items[k], x, y);
+    if (d2 < best) best = d2;
+  }
+  return Math.sqrt(best);
+}
+
+// 两点连线（墙按 margin 外扩）是否通畅
+function gClearLine(S, x1, y1, x2, y2, m) {
+  var W = S.W, dx = x2 - x1, dy = y2 - y1;
+  var invx = dx !== 0 ? 1 / dx : 1e12, invy = dy !== 0 ? 1 / dy : 1e12;
+  for (var i = 0; i < W.n; i++) {
+    var tx1 = (W.x0[i] - m - x1) * invx, tx2 = (W.x1[i] + m - x1) * invx;
+    var ty1 = (W.y0[i] - m - y1) * invy, ty2 = (W.y1[i] + m - y1) * invy;
+    var tmin = tx1 < tx2 ? tx1 : tx2, tmax = tx1 < tx2 ? tx2 : tx1;
+    var tymin = ty1 < ty2 ? ty1 : ty2, tymax = ty1 < ty2 ? ty2 : ty1;
+    var te = tmin > tymin ? tmin : tymin, tx = tmax < tymax ? tmax : tymax;
+    if (te <= tx && tx > 0.02 && te <= 1) return false;
+  }
   return true;
 }
 
-// 一颗在飞子弹未来 H 个 tick（每 tick 2 个子步）的轨迹
-function _bulletPath(S, ob, H, meId) {
-  var sp = Math.hypot(ob.vx, ob.vy) || 320;
-  var b = { x: ob.x, y: ob.y, dx: ob.vx / sp, dy: ob.vy / sp, n: 5 - (ob.bounces_left | 0) };
-  var N = 2 * H, xs = new Float64Array(N), ys = new Float64Array(N), ok = new Uint8Array(N), len = 0;
-  var own = (ob.owner === meId);
-  for (var s = 0; s < N; s++) {
-    if (!_adv(S, b)) break;
-    xs[s] = b.x; ys[s] = b.y; ok[s] = (!own || b.n >= 1) ? 1 : 0; len = s + 1;
+// 沿 angDeg 方向、坦克中心能走多远（每 12px 探测一次）
+function gFreeRay(S, x, y, angDeg, maxL) {
+  var r = angDeg * G_DEG, c = Math.cos(r), s = Math.sin(r), l;
+  for (l = 12; l <= maxL; l += 12) {
+    if (gBlocked(S, x + c * l, y + s * l)) return l - 12;
   }
-  return { xs: xs, ys: ys, ok: ok, len: len };
-}
-
-// 自己在固定动作下的位姿轨迹：前 hold 个 tick 保持转向，之后只直行
-function _myTraj(S, me, th, tn, H, hold, mx, my) {
-  var x = me.x, y = me.y, a = me.angle;
-  mx[0] = x; my[0] = y;
-  for (var k = 1; k <= H; k++) {
-    if (k <= hold) a += tn * _TURN;
-    if (th !== 0) {
-      var r = a * Math.PI / 180, nx = x + Math.cos(r) * th * _STEP, ny = y + Math.sin(r) * th * _STEP;
-      if (!_blockedT(S, nx, ny)) { x = nx; y = ny; }
-    }
-    mx[k] = x; my[k] = y;
-  }
-}
-
-function _hitTick(bps, mx, my) {
-  var best = 1e9;
-  for (var j = 0; j < bps.length; j++) {
-    var p = bps[j];
-    for (var s = 0; s < p.len; s++) {
-      if (!p.ok[s]) continue;
-      var k = (s >> 1) + 1;
-      if (k >= best) break;
-      var dx = p.xs[s] - mx[k], dy = p.ys[s] - my[k];
-      if (dx * dx + dy * dy < 361) { best = k; break; }
-    }
-  }
-  return best;
-}
-
-// 敌车未来 100 个 tick 的位置预测：控制量持续不变（含转向）时按运动学外推，否则按平滑净速度直线外推
-function _ePath(S, e) {
-  var px = new Float64Array(101), py = new Float64Array(101);
-  var x = e.x, y = e.y, a = e.angle;
-  px[0] = x; py[0] = y;
-  for (var k = 1; k <= 100; k++) {
-    var nx, ny;
-    if (e.kin) {
-      a += e.tn * _TURN; var r = a * Math.PI / 180;
-      nx = x + Math.cos(r) * e.sp / 60; ny = y + Math.sin(r) * e.sp / 60;
-    } else { nx = x + e.vx / 60; ny = y + e.vy / 60; }
-    if (!_blockedT(S, nx, ny)) { x = nx; y = ny; }
-    px[k] = x; py[k] = y;
-  }
-  e.px = px; e.py = py;
-}
-
-// 在位姿 (px,py,ang) 开火，这一枪能否命中任一敌车且不会先打回自己
-function _shotCheck(S, px, py, ang, ens) {
-  if (!ens.length) return false;
-  var r = ang * Math.PI / 180, dx = Math.cos(r), dy = Math.sin(r);
-  var mxp = px + dx * 20, myp = py + dy * 20;
-  if (mxp < 6 || myp < 6 || mxp > S.aw - 6 || myp > S.ah - 6) return false;
-  if (_hitWall(S.W, mxp, myp, 8) >= 0) return false; // 炮口在墙里
-  var b = { x: mxp, y: myp, dx: dx, dy: dy, n: 0 };
-  var i, e;
-  for (i = 0; i < ens.length; i++) { ens[i].p = false; ens[i].s = false; }
-  for (var s = 0; s < _SHOTMAX; s++) {
-    var kk = (s >> 1) + 1; if (kk > 100) kk = 100;
-    for (i = 0; i < ens.length; i++) {
-      e = ens[i];
-      var ex = b.x - e.px[kk], ey = b.y - e.py[kk];
-      if (ex * ex + ey * ey < 324) e.p = true;
-      ex = b.x - e.x; ey = b.y - e.y;
-      if (ex * ex + ey * ey < 324) e.s = true;
-      if (e.p && (e.s || e.cons)) return true;
-    }
-    if (b.n >= 1) {
-      var sx = b.x - px, sy = b.y - py;
-      if (sx * sx + sy * sy < 361) return false; // 反弹后先打回自己
-    }
-    if (!_adv(S, b)) return false;
-  }
-  return false;
-}
-
-// 反弹扫描：从 (px,py) 以角度 ang 发射，静止目标 e 是否会在 ≤3 次反弹内被命中
-// （模拟上限必须与 _shotCheck 相同，否则会出现「扫得到却打不出」的角度）
-function _traceTo(S, px, py, ang, e) {
-  var r = ang * Math.PI / 180, dx = Math.cos(r), dy = Math.sin(r);
-  var b = { x: px + dx * 20, y: py + dy * 20, dx: dx, dy: dy, n: 0 };
-  if (_hitWall(S.W, b.x, b.y, 8) >= 0) return false;
-  for (var s = 0; s < _SHOTMAX; s++) {
-    var ex = b.x - e.x, ey = b.y - e.y;
-    if (ex * ex + ey * ey < 324) return true;
-    if (b.n >= 1) { var sx = b.x - px, sy = b.y - py; if (sx * sx + sy * sy < 400) return false; }
-    if (b.n > 3) return false;
-    if (!_adv(S, b)) return false;
-  }
-  return false;
-}
-// 增量反弹扫描：每次调用扫 12 个角度（共 72 个），扫满一圈后给出「转角最小」的可命中角度
-function _scanStep(S, me, e, T) {
-  var sc = S.sc;
-  if (!sc || sc.tgt !== e.id) sc = S.sc = { i: 0, best: null, bd: 1e9, tgt: e.id, res: null };
-  for (var n = 0; n < 12; n++) {
-    var a = sc.i * 5;
-    var dd = Math.abs(angleDiff(me.angle, a));
-    // 刚才「转到了却打不出」的角度在拉黑期内跳过
-    if (!(S.badA === a && T < S.badUntil) && dd <= 120 && dd < sc.bd && _traceTo(S, me.x, me.y, a, e)) { sc.bd = dd; sc.best = a; }
-    sc.i++;
-    if (sc.i >= 72) { sc.res = sc.best; sc.i = 0; sc.best = null; sc.bd = 1e9; return true; }
-  }
-  return false;
-}
-
-function _freeRay(S, x, y, ang, maxL) {
-  var r = ang * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-  for (var l = 10; l <= maxL; l += 10) if (_blockedT(S, x + c * l, y + s * l)) return l - 10;
   return maxL;
 }
-function _detour(S, me, bear, T) {
-  if (S.det && T < S.det.until) return S.det.a;
-  if (_freeRay(S, me.x, me.y, bear, 90) >= 90) return bear;
-  var offs = [30, -30, 60, -60, 90, -90, 135, -135, 180], best = bear, bs = -1e9;
-  for (var i = 0; i < offs.length; i++) {
-    var a = bear + offs[i];
-    var sc = _freeRay(S, me.x, me.y, a, 200) - Math.abs(offs[i]) * 0.8;
-    if (S.det && S.det.side === (offs[i] > 0 ? 1 : -1)) sc += 15;
-    if (sc > bs) { bs = sc; best = a; S.det = { a: a, until: T + 1.0, side: offs[i] > 0 ? 1 : -1 }; }
-  }
-  return best;
+
+// ---------- 每回合初始化 ----------
+
+function gSetup(S, obs, C) {
+  var TC = C.TANK || {}, BC = C.BULLET || {};
+  S.aw = obs.arena.width; S.ah = obs.arena.height;
+  S.speed = TC.speed || 110;
+  S.turnStep = (TC.turnSpeed || 150) / 60;
+  S.step = S.speed / 60;
+  S.bspd = (BC.speed || 320) / 60;
+  S.maxB = BC.maxBounces !== undefined ? BC.maxBounces : 5;
+  S.muzzle = TC.muzzleOffset || 20;
+  S.tankR2 = ((TC.radius || 14) + (C.WALL_THICKNESS || 8) / 2) ** 2;
+  gBuildMap(S, obs.walls || [], S.aw, S.ah);
+  S.tick = 0; S.tr = {};
+  S.lastThr = null; S.lastTurn = null; S.prevX = null; S.prevY = null; S.mode = '';
+  S.tgtId = -1; S.tgtT = -9; S.quiet = -1; S.lastFire = -9;
+  S.stuck = 0; S.idle = 0; S.unstUntil = -1; S.unstStart = 0; S.unstSide = 1;
+  S.nav = null; S.navAt = -99; S.det = null;
+  S.bank = null; S.bankAt = -99; S.scanIdx = 0;
+  S.so = null; S.area = [];
+  S.px = new Float32Array(G_H + 1); S.py = new Float32Array(G_H + 1);
+  S.bx = new Float32Array(G_MAXB * G_H); S.by = new Float32Array(G_MAXB * G_H);
+  S.bx2 = new Float32Array(G_MAXB * G_H); S.by2 = new Float32Array(G_MAXB * G_H);
+  S.bk = new Uint8Array(G_MAXB * G_H); S.bl = new Int32Array(G_MAXB); S.nb = 0;
+  S.ehx = new Float32Array(G_MAXE * 5 * (G_EH + 1));
+  S.ehy = new Float32Array(G_MAXE * 5 * (G_EH + 1));
+  S.fh = new Int16Array(G_MAXE * 5); S.fb = new Int16Array(G_MAXE * 5);
+  S.fireOK = [false, false, false]; S.fireTier = [0, 0, 0];
+  S.shotTier = 0; S.shotK = 0; S.shotEi = -1; S.shotSelf = 0; S.shotB = 0;
+  S.aimTier = 0; S.aimAng = 0; S.aimAt = -9; S.aimTgt = -1;
+  S.ready = true;
 }
 
-function _lead(S, me, e) {
-  var k = 0, tx = e.x, ty = e.y;
-  for (var i = 0; i < 3; i++) {
-    var d = Math.hypot(tx - me.x, ty - me.y);
-    k = Math.min(100, Math.round(Math.max(0, d - 20) / 320 * 60));
-    tx = e.px[k]; ty = e.py[k];
+// ---------- 子弹轨迹（与引擎同步：每 tick 5.33px，≤3px 子步，碰墙位置不动只翻分量） ----------
+
+function gBulletPath(S, b, slot, ticks) {
+  var sp = Math.hypot(b.vx, b.vy) || S.bspd * 60;
+  var ux = b.vx / sp, uy = b.vy / sp;
+  var x = b.x, y = b.y;
+  var n = S.maxB - ((b.bounces_left | 0) >>> 0);
+  if (n < 0) n = 0;
+  var own = b.owner === S.meId;
+  var X = S.bx, Y = S.by, X2 = S.bx2, Y2 = S.by2, K = S.bk;
+  var st = slot * ticks, t;
+  for (t = 0; t < ticks; t++) {
+    var rem = S.bspd, guard = 0, sub = 0, dead = false;
+    while (rem > 1e-6 && guard++ < 8) {
+      var step = rem > 3 ? 3 : rem;
+      var nx = x + ux * step, ny = y + uy * step;
+      var mask = gHitMask(S, nx, ny, 64);
+      if (mask) {
+        n++;
+        if (n > S.maxB) { dead = true; break; }
+        if (mask & 1) ux = -ux;
+        if (mask & 2) uy = -uy;
+        rem -= step;
+        continue;
+      }
+      x = nx; y = ny; rem -= step;
+      if (sub === 0) { X2[st + t] = x; Y2[st + t] = y; }
+      sub++;
+    }
+    X[st + t] = x; Y[st + t] = y;
+    K[st + t] = dead ? 0 : ((!own || n >= 1) ? 1 : 0);
+    if (dead) return t + 1;
   }
-  tx = Math.max(14, Math.min(S.aw - 14, tx)); ty = Math.max(14, Math.min(S.ah - 14, ty));
-  if (_blockedT(S, tx, ty)) { tx = e.x; ty = e.y; }
-  return { x: tx, y: ty, ang: Math.atan2(ty - me.y, tx - me.x) * 180 / Math.PI };
+  return ticks;
 }
 
-function init(info) { /* 状态全部放在 decide 的 state 里，每回合重置 */ }
+// ---------- 敌车假设轨迹 ----------
 
-function decide(obs, state) {
-  try { return _decide(obs, state); }
-  catch (err) { if (typeof log === 'function') log('err', String(err && err.message)); return _noop(); }
+function gEnemyPaths(S, ens) {
+  var EH = G_EH, stride = EH + 1;
+  for (var ei = 0; ei < ens.length; ei++) {
+    var e = ens[ei], t = e.t;
+    var td = t.turn === 'left' ? -1 : (t.turn === 'right' ? 1 : 0);
+    var base = ei * 5 * stride;
+    for (var h = 0; h < 5; h++) {
+      var x = e.x, y = e.y, a = t.angle, th, rem;
+      if (h === 0) { th = 0; rem = 0; }
+      else if (h === 1) { th = e.thr; rem = td !== 0 ? 12 : 0; }
+      else if (h === 2) { th = -e.thr; rem = 0; }
+      else if (h === 3) { th = 1; rem = 0; }
+      else { th = -1; rem = 0; }
+      var off = base + h * stride;
+      S.ehx[off] = x; S.ehy[off] = y;
+      for (var k = 1; k <= EH; k++) {
+        if (rem > 0) { a += td * S.turnStep; rem--; }
+        if (th !== 0) {
+          var r = a * G_DEG;
+          var nx = x + Math.cos(r) * S.step * th, ny = y + Math.sin(r) * S.step * th;
+          if (!gBlocked(S, nx, ny)) { x = nx; y = ny; }
+          else {
+            if (!gBlocked(S, nx, y)) x = nx;
+            if (!gBlocked(S, x, ny)) y = ny;
+          }
+        }
+        S.ehx[off + k] = x; S.ehy[off + k] = y;
+      }
+    }
+    // 被墙顶住：保持 / 反向 / 起步各假设在 1s 内几乎不位移
+    var lim = 4, bl = true;
+    for (var h2 = 1; h2 < 5; h2++) {
+      if (h2 >= 3 && e.thr !== 0) break;
+      var o2 = base + h2 * stride + 60;
+      var ddx = S.ehx[o2] - e.x, ddy = S.ehy[o2] - e.y;
+      if (ddx * ddx + ddy * ddy > lim * lim) { bl = false; break; }
+    }
+    e.blocked = bl;
+  }
 }
 
-function _decide(obs, S) {
-  var i, j, me = null, T = obs.time;
-  for (i = 0; i < obs.tanks.length; i++) if (obs.tanks[i].me) { me = obs.tanks[i]; break; }
-  if (!me || !me.alive || obs.phase !== 'playing') return _noop();
-  if (!S.W) {
-    S.aw = obs.arena.width; S.ah = obs.arena.height; S.W = _buildWalls(obs.walls || [], S.aw, S.ah);
-    S.ev = {}; S.tick = 0; S.tgt = -1; S.tgtT = -9; S.quiet = -1; S.lastFire = -9; S.last = [0, 0];
-    S.so = null; S.uUntil = 0; S.uStart = 0; S.uTurn = 1; S.hist = []; S.mv = 0; S.det = null; S.bAim = null; S.area = [];
-    S.idle = 0; S.badA = null; S.badUntil = -9; S.bCdown = 0; S.bFail = 0;
+// 命中等级：100 必中 … 45 可打；0 不开火
+function gTier(S, e, fh, f) {
+  var s0 = fh[f] > 0, s1 = fh[f + 1] > 0, s2 = fh[f + 2] > 0;
+  var stopped = e.thr === 0;
+  var d = e.d;
+  if (s0 && s1 && s2 && (!stopped || (fh[f + 3] > 0 && fh[f + 4] > 0))) return 100;
+  if (d <= 70 && s0) return 100;
+  if (s0 && s1) return 90;
+  if (s0 && e.blocked) return 90;
+  if (s0 && e.gunOff > 60 && d <= 280 && (stopped || d <= 130)) return 80;
+  if (s1 && e.steady && d <= 280) return 70;
+  if (s0 && stopped && d <= 240) return 55;
+  if (s0 && d <= (stopped ? 200 : 130)) return 45; // 行驶中的敌车超过 130px 只打在轴线上或提前量稳定的射机
+  return 0;
+}
+
+// 从位姿 (x,y,ang) 开火：模拟子弹，统计各敌车各假设的首次命中 tick；结果写入 S.shot*
+function gShot(S, x, y, ang, ens) {
+  S.shotTier = 0; S.shotK = 0; S.shotEi = -1; S.shotSelf = 0; S.shotB = 0;
+  var r = ang * G_DEG, ux = Math.cos(r), uy = Math.sin(r);
+  var bx = x + ux * S.muzzle, by = y + uy * S.muzzle;
+  if (bx < 3 || by < 3 || bx > S.aw - 3 || by > S.ah - 3 || gHitMask(S, bx, by, 36)) return 0; // 炮口在墙里
+  var fh = S.fh, fb = S.fb, NE = ens.length, i;
+  for (i = 0; i < NE * 5; i++) { fh[i] = 0; fb[i] = 0; }
+  var n = 0, t, rem, guard, step, nx, ny, mask, ei, k, off, ddx, ddy;
+  var selfK = 0, EH = G_EH, stride = EH + 1, left = NE * 5;
+  var ex = S.ehx, ey = S.ehy;
+  for (t = 1; t <= EH; t++) {
+    rem = S.bspd; guard = 0;
+    while (rem > 1e-6 && guard++ < 8) {
+      step = rem > 3 ? 3 : rem;
+      nx = bx + ux * step; ny = by + uy * step;
+      mask = gHitMask(S, nx, ny, 64);
+      if (mask) {
+        n++;
+        if (n > S.maxB) { t = EH + 1; break; }
+        if (mask & 1) ux = -ux;
+        if (mask & 2) uy = -uy;
+        rem -= step;
+        continue;
+      }
+      bx = nx; by = ny; rem -= step;
+    }
+    if (t > EH) break;
+    if (n >= 1 && !selfK) {
+      ddx = bx - x; ddy = by - y;
+      if (ddx * ddx + ddy * ddy < 26 * 26) selfK = t;
+    }
+    if (left > 0) {
+      for (ei = 0; ei < NE; ei++) {
+        off = ei * 5 * stride + t;
+        var f = ei * 5;
+        if (!fh[f]) { ddx = bx - ex[off] - 0; ddy = by - ey[off]; if (ddx * ddx + ddy * ddy < 306) { fh[f] = t; fb[f] = n; left--; } }
+        if (!fh[f + 1]) { ddx = bx - ex[off + stride]; ddy = by - ey[off + stride]; if (ddx * ddx + ddy * ddy < 306) { fh[f + 1] = t; fb[f + 1] = n; left--; } }
+        if (!fh[f + 2]) { ddx = bx - ex[off + 2 * stride]; ddy = by - ey[off + 2 * stride]; if (ddx * ddx + ddy * ddy < 306) { fh[f + 2] = t; fb[f + 2] = n; left--; } }
+        if (!fh[f + 3]) { ddx = bx - ex[off + 3 * stride]; ddy = by - ey[off + 3 * stride]; if (ddx * ddx + ddy * ddy < 306) { fh[f + 3] = t; fb[f + 3] = n; left--; } }
+        if (!fh[f + 4]) { ddx = bx - ex[off + 4 * stride]; ddy = by - ey[off + 4 * stride]; if (ddx * ddx + ddy * ddy < 306) { fh[f + 4] = t; fb[f + 4] = n; left--; } }
+      }
+    }
+    if (selfK && left === 0) break;
   }
+  var bestTier = 0, bestK = 0, bestEi = -1, bestB = 0;
+  for (ei = 0; ei < NE; ei++) {
+    var f2 = ei * 5;
+    if (!fh[f2] && !fh[f2 + 1] && !fh[f2 + 2] && !fh[f2 + 3] && !fh[f2 + 4]) continue;
+    var tier = gTier(S, ens[ei], fh, f2);
+    if (tier > bestTier) {
+      bestTier = tier;
+      var k1 = fh[f2] || fh[f2 + 1] || fh[f2 + 2] || fh[f2 + 3] || fh[f2 + 4];
+      bestK = k1; bestEi = ei;
+      bestB = fh[f2] ? fb[f2] : (fh[f2 + 1] ? fb[f2 + 1] : (fh[f2 + 2] ? fb[f2 + 2] : (fh[f2 + 3] ? fb[f2 + 3] : fb[f2 + 4])));
+    }
+  }
+  S.shotTier = bestTier; S.shotK = bestK; S.shotEi = bestEi;
+  S.shotSelf = selfK; S.shotB = bestB;
+  return bestTier;
+}
+
+function gCanFire(S) {
+  return S.shotTier >= 45 && !(S.shotSelf && S.shotSelf <= S.shotK);
+}
+
+// 直射候选角：当前中心 / 保持假设的提前量点 / 两者中点；取命中等级最高、转向最小者
+function gPickAim(S, me, ens) {
+  var bestTier = 0, bestAng = S.aimAng, bestScore = -1e18;
+  var mx = me.x, my = me.y, stride = G_EH + 1;
+  for (var ei = 0; ei < ens.length && ei < 3; ei++) {
+    var e = ens[ei];
+    if (e.d > 500 || !e.los || (ei > 0 && e.d > 260)) continue;
+    var flight = Math.min(G_EH, Math.max(1, Math.round((e.d - S.muzzle) / S.bspd)));
+    var base = ei * 5 * stride + flight;
+    var lx = S.ehx[base + stride], ly = S.ehy[base + stride];
+    for (var i = 0; i < 3; i++) {
+      var tx = i === 0 ? e.x : (i === 1 ? lx : (e.x + lx) * 0.5);
+      var ty = i === 0 ? e.y : (i === 1 ? ly : (e.y + ly) * 0.5);
+      var ang = normDeg(Math.atan2(ty - my, tx - mx) * G_R2D);
+      var tier = gShot(S, mx, my, ang, ens);
+      if (!gCanFire(S)) continue;
+      var sc = tier * 100 - Math.abs(angleDiff(me.angle, ang)) * 0.5 - S.shotB * 20;
+      if (sc > bestScore) { bestScore = sc; bestTier = tier; bestAng = ang; }
+    }
+  }
+  S.aimTier = bestTier;
+  S.aimAng = bestAng;
+}
+
+// 反弹瞄准：各墙的镜像反射角 + 全向扫描（每 6 tick 扫 12 个角，0.6s 一圈）
+function gBankScan(S, me, tgt, ens, T) {
+  var W = S.W, i, ang, best = null, bestCost = 1e9;
+  var mx = me.x, my = me.y;
+  for (i = 0; i < W.n; i++) {
+    if (W.vert[i]) {
+      if ((mx - W.x0[i]) * (tgt.x - W.x0[i]) >= 0) continue;
+      ang = Math.atan2(tgt.y - my, 2 * W.x0[i] - tgt.x - mx);
+    } else {
+      if ((my - W.y0[i]) * (tgt.y - W.y0[i]) >= 0) continue;
+      ang = Math.atan2(2 * W.y0[i] - tgt.y - my, tgt.x - mx);
+    }
+    ang = normDeg(ang * G_R2D);
+    gShot(S, mx, my, ang, ens);
+    if (gCanFire(S) && S.shotB >= 1 && S.shotB <= 2 && S.shotEi >= 0 && ens[S.shotEi].id === tgt.id) {
+      var cost = Math.abs(angleDiff(me.angle, ang)) + S.shotB * 15 + S.shotK * 0.05;
+      if (cost < bestCost) { bestCost = cost; best = ang; }
+    }
+  }
+  if (best !== null) S.bank = { ang: best, until: T + 0.5, born: T };
+  else if (!S.bank || T >= S.bank.until) S.bank = null;
+}
+
+// ---------- 主决策 ----------
+
+function gDecide(obs, S) {
+  var tanks = obs.tanks;
+  if (!tanks) return gNoop();
+  var me = null, i, k;
+  for (i = 0; i < tanks.length; i++) {
+    var t0 = tanks[i];
+    if (t0 && (t0.me || t0.id === obs.me)) { me = t0; break; }
+  }
+  if (!me || !me.alive || obs.phase !== 'playing') return gNoop();
+  if (!obs.arena || !obs.arena.width) return gNoop();
+
+  var C = obs.constants || {};
+  var walls = obs.walls || [];
+  var key = obs.round + '|' + walls.length + '|' + obs.arena.width + 'x' + obs.arena.height;
+  if (!S.ready || S.mapKey !== key) { gSetup(S, obs, C); S.mapKey = key; }
+  S.meId = obs.me;
   S.tick++;
-  var late = obs.time_left !== undefined && obs.time_left < 20;
+  if (S.dbg) S.dbg = [];
 
-  // ---- 敌车跟踪：平滑净速度（前后抖动时≈0）----
+  var T = obs.time, timeLeft = obs.time_left !== undefined ? obs.time_left : 60;
+  var mx = me.x, my = me.y, ang = me.angle;
+  var DEG = G_DEG, turnStep = S.turnStep, step = S.step;
+  var late = timeLeft < 20;
+
+  // ---- 敌车列表与跟踪（油门/转向最近一次改变的时间 → 是否稳定行驶）----
   var ens = [];
-  for (i = 0; i < obs.tanks.length; i++) {
-    var t = obs.tanks[i];
-    if (t.me || !t.alive) continue;
-    var tr = S.ev[t.id], ar = t.angle * Math.PI / 180, iv = t.speed || 0;
-    var ivx = Math.cos(ar) * iv, ivy = Math.sin(ar) * iv;
-    if (!tr) tr = S.ev[t.id] = { vx: 0, vy: 0, thr: t.throttle, thrT: T, trn: t.turn, trnT: T };
+  for (i = 0; i < tanks.length; i++) {
+    var t = tanks[i];
+    if (!t || !t.alive || t.me || t.id === obs.me) continue;
+    var tr = S.tr[t.id];
+    if (!tr) { tr = S.tr[t.id] = { thr: t.throttle, trn: t.turn, thrT: T, trnT: T }; }
     else {
-      tr.vx += 0.07 * (ivx - tr.vx); tr.vy += 0.07 * (ivy - tr.vy);
       if (tr.thr !== t.throttle) { tr.thr = t.throttle; tr.thrT = T; }
       if (tr.trn !== t.turn) { tr.trn = t.turn; tr.trnT = T; }
     }
-    var d = Math.hypot(t.x - me.x, t.y - me.y);
-    var moving = t.throttle !== 'stop' || t.turn !== 'none';
-    var steady = moving && (T - Math.max(tr.thrT, tr.trnT)) > 0.3;
-    var en0 = {
-      id: t.id, x: t.x, y: t.y, angle: t.angle, vx: tr.vx, vy: tr.vy, d: d,
-      los: !lineBlocked(me.x, me.y, t.x, t.y, 8),
-      kin: steady, sp: iv, tn: t.turn === 'right' ? 1 : (t.turn === 'left' ? -1 : 0),
-      cons: steady
+    var edx = t.x - mx, edy = t.y - my;
+    var e = {
+      t: t, id: t.id, x: t.x, y: t.y, d: Math.sqrt(edx * edx + edy * edy),
+      thr: t.throttle === 'forward' ? 1 : (t.throttle === 'backward' ? -1 : 0),
+      steady: (T - tr.thrT) >= 0.2 && (T - tr.trnT) >= 0.2,
+      los: false, gunOff: 0, blocked: false,
     };
-    _ePath(S, en0);
-    ens.push(en0);
+    // 按距离插入排序（最近的在前）
+    var pos = ens.length;
+    while (pos > 0 && ens[pos - 1].d > e.d) pos--;
+    if (pos < G_MAXE) {
+      ens.splice(pos, 0, e);
+      if (ens.length > G_MAXE) ens.length = G_MAXE;
+    }
   }
-  if (!ens.length) return _noop();
-
-  // ---- 目标选择（带粘性，不每帧换）----
-  var tgt = null, bestS = 1e9, cur = null;
+  if (!ens.length) return gNoop();
   for (i = 0; i < ens.length; i++) {
-    var en = ens[i]; en.sc = en.d + (en.los ? 0 : 350);
-    if (en.id === S.tgt) cur = en;
-    if (en.sc < bestS) { bestS = en.sc; tgt = en; }
+    var e2 = ens[i];
+    e2.los = gClearLine(S, mx, my, e2.x, e2.y, 4);
+    e2.gunOff = Math.abs(angleDiff(e2.t.angle, Math.atan2(my - e2.y, mx - e2.x) * G_R2D));
   }
-  if (cur && (T - S.tgtT < 2.0 || cur.sc <= bestS * 1.5 + 40)) tgt = cur;
-  if (tgt.id !== S.tgt) { S.tgt = tgt.id; S.tgtT = T; }
+  gEnemyPaths(S, ens);
 
-  // ---- 射击候选敌车（最近 3 个）----
-  var sens = [];
-  var sorted = ens.slice().sort(function (a, b) { return a.d - b.d; });
-  for (i = 0; i < sorted.length && sens.length < 3; i++) {
-    if (sorted[i].d <= 700) sens.push({ x: sorted[i].x, y: sorted[i].y, px: sorted[i].px, py: sorted[i].py, cons: sorted[i].cons, p: false, s: false });
+  // ---- 来弹轨迹（含自己的反弹弹）----
+  // 混战时在飞子弹可能多于 G_MAXB：先按「到我中心的距离」排序，优先模拟最近的几颗
+  var nb = 0, bullets = obs.bullets || [];
+  var reach = S.bspd * G_H + 60, cand = S.cand || (S.cand = []);
+  cand.length = 0;
+  for (i = 0; i < bullets.length; i++) {
+    var b = bullets[i];
+    if (!b) continue;
+    var bdx = b.x - mx, bdy = b.y - my, bd2 = bdx * bdx + bdy * bdy;
+    if (bd2 > reach * reach) continue;
+    cand.push(Math.round(bd2) * 1000 + i);
+  }
+  if (cand.length > G_MAXB) cand.sort(function (q, w) { return q - w; });
+  for (i = 0; i < cand.length && nb < G_MAXB; i++) {
+    var bi = cand[i] % 1000;
+    var b2 = bullets[bi];
+    if (!b2) continue;
+    S.bl[nb] = gBulletPath(S, b2, nb, G_H);
+    nb++;
+  }
+  S.nb = nb;
+
+  // ---- 卡住检测 ----
+  // 卡住检测看 16 tick 窗口内的净位移：顶着墙左右抖动时逐 tick 位移并不小，但净位移接近 0
+  if (!S.hist) { S.hist = new Float32Array(64); S.histN = 0; }
+  var hm = S.histN % 16;
+  S.hist[hm * 4] = mx; S.hist[hm * 4 + 1] = my; S.hist[hm * 4 + 2] = S.lastThr === null ? 0 : (S.lastThr !== 0 ? 1 : 0); S.hist[hm * 4 + 3] = 0;
+  S.histN++;
+  if (S.histN > 16) {
+    var om = S.histN % 16, ox = S.hist[om * 4], oy = S.hist[om * 4 + 1], thn = 0;
+    for (i = 0; i < 16; i++) thn += S.hist[i * 4 + 2];
+    S.stuck = (thn >= 10 && Math.hypot(mx - ox, my - oy) < 8) ? 15 : 0;
+  }
+  S.prevX = mx; S.prevY = my;
+  if (T >= S.unstUntil && (S.stuck >= 15 || S.idle >= 45)) {
+    S.stuck = 0; S.idle = 0;
+    S.unstStart = T; S.unstUntil = T + 0.7;
+    var fl = gFreeRay(S, mx, my, normDeg(ang - 50), 60), fr = gFreeRay(S, mx, my, normDeg(ang + 50), 60);
+    S.unstSide = fl > fr ? -1 : (fr > fl ? 1 : (S.unstSide > 0 ? -1 : 1));
+    S.det = null;
+  }
+  var unstick = T < S.unstUntil;
+
+  // ---- 目标选择（带粘性）----
+  var tgt = null, cur = null, bestS = 1e9;
+  for (i = 0; i < ens.length; i++) {
+    var e3 = ens[i];
+    var sc3 = e3.d + (e3.los ? 0 : 220) + (e3.t.canFire ? 0 : -30);
+    if (e3.id === S.tgtId) cur = e3;
+    if (sc3 < bestS) { bestS = sc3; tgt = e3; }
+  }
+  if (cur && (T - S.tgtT < 1.5 || cur.d < bestS * 1.4 + 60)) tgt = cur;
+  if (tgt.id !== S.tgtId) { S.tgtId = tgt.id; S.tgtT = T; S.nav = null; S.bank = null; S.so = null; S.det = null; }
+
+  // ---- 对峙计时：200px 内有射线、冷却就绪却没开火 ----
+  var td = tgt.t, tdx = tgt.x, tdy = tgt.y, d0 = tgt.d;
+  // 炮口尚未对准（>15°）时不开火是对准问题，不算对峙
+  if (tgt.los && d0 <= 220 && me.canFire && (S.aimTier <= 0 || Math.abs(angleDiff(ang, S.aimAng)) < 15)) { if (S.quiet < 0) S.quiet = T; }
+  else S.quiet = -1;
+  var inSO = S.so && T < S.so.until;
+  if (!inSO && S.quiet >= 0 && T - S.quiet > (late ? 0.6 : 1.2)) {
+    S.so = { until: T + 2.5, side: 0, pt: null, upd: -9 };
+    S.quiet = T; inSO = true;
   }
 
-  // ---- 卡住 / 原地兜圈检测 ----
-  if (S.last[0] !== 0) S.mv++; else S.mv = 0;
-  if (T >= S.uUntil) {
-    if (S.tick % 5 === 0) { S.hist.push([me.x, me.y]); if (S.hist.length > 40) S.hist.shift(); }
-    if (S.mv >= 50 && S.hist.length >= 10) {
-      var h = S.hist[S.hist.length - 10];
-      if (Math.hypot(me.x - h[0], me.y - h[1]) < 8) { S.uUntil = T + 0.9; S.uStart = T; S.uTurn = -S.uTurn; S.mv = 0; S.hist = []; S.det = null; }
-    }
-    if (S.tick % 30 === 0) {
-      S.area.push([me.x, me.y]); if (S.area.length > 8) S.area.shift();
-      if (S.area.length === 8 && !tgt.los && T - S.lastFire > 4) {
-        var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-        for (j = 0; j < 8; j++) { x0 = Math.min(x0, S.area[j][0]); x1 = Math.max(x1, S.area[j][0]); y0 = Math.min(y0, S.area[j][1]); y1 = Math.max(y1, S.area[j][1]); }
-        if (Math.hypot(x1 - x0, y1 - y0) < 50) { S.uUntil = T + 1.2; S.uStart = T; S.uTurn = -S.uTurn; S.area = []; S.det = null; }
-      }
-    }
-  }
-  var unstick = T < S.uUntil;
-
-  // ---- 模式与目标朝向 ----
-  var mode, G = null, Hd = null, dmin = late ? 50 : 75;
-  var lead = _lead(S, me, tgt);
+  // ---- 模式与移动目标 ----
+  var mode, gx = tdx, gy = tdy, hasGoal = false;
+  // 期望距离：默认压到必中区；敌车就绪且炮口大致朝我（50° 内，0.33s 即可对准）时保持 130；
+  // 我方冷却未好、对方随时能打时退到 150，避免在对方必中区里空仓
+  var eAimed = tgt.gunOff < 50;
+  var dd = 70;
+  if (td.canFire && eAimed) dd = 130;
+  if (!me.canFire && td.canFire && tgt.gunOff < 60) dd = 150;
+  if (late) dd = 60;
   if (unstick) mode = 'unstick';
-  else if (tgt.los) {
-    S.bFail = 0; // 看得到目标：反弹失败计数清零
-    var quietD = tgt.d <= 210;
-    if (quietD) { if (S.quiet < 0) S.quiet = T; } else S.quiet = -1;
-    var inSO = S.so && T < S.so.until;
-    if (!inSO && quietD && S.quiet >= 0 && T - S.quiet > (late ? 0.8 : 1.6)) {
-      S.so = { until: T + 2.5, side: 0, upd: -9, pt: null }; S.quiet = T; inSO = true;
-    }
-    if (inSO) {
-      if (T - S.so.upd > 0.4) {
-        var ar2 = tgt.angle * Math.PI / 180, cx = Math.cos(ar2), cy = Math.sin(ar2);
-        var tail = [tgt.x - cx * 55, tgt.y - cy * 55], nose = [tgt.x + cx * 55, tgt.y + cy * 55];
-        var okT = tail[0] > 20 && tail[0] < S.aw - 20 && tail[1] > 20 && tail[1] < S.ah - 20 && !lineBlocked(me.x, me.y, tail[0], tail[1], 10);
-        var okN = nose[0] > 20 && nose[0] < S.aw - 20 && nose[1] > 20 && nose[1] < S.ah - 20 && !lineBlocked(me.x, me.y, nose[0], nose[1], 10);
-        var dT = Math.hypot(tail[0] - me.x, tail[1] - me.y), dN = Math.hypot(nose[0] - me.x, nose[1] - me.y);
-        var side = S.so.side;
-        if (side === 0) side = (okT && (!okN || dN > dT * 0.6)) ? 1 : (okN ? -1 : 0);
-        S.so.side = side; S.so.upd = T;
-        S.so.pt = side === 1 ? tail : (side === -1 ? nose : null);
-      }
-      if (S.so.pt && Math.hypot(S.so.pt[0] - me.x, S.so.pt[1] - me.y) > 30) {
-        mode = 'standoff'; G = S.so.pt; Hd = Math.atan2(G[1] - me.y, G[0] - me.x) * 180 / Math.PI;
-      } else { mode = 'engage'; dmin = 45; Hd = lead.ang; }
-    } else { mode = 'engage'; Hd = lead.ang; }
-  } else {
-    S.quiet = -1;
-    // 反弹扫描（分摊到多个 tick）
-    if (tgt.d <= 700) {
-      var aimed = S.bAim && T < S.bAim.until && Math.abs(angleDiff(me.angle, S.bAim.a)) < 2.5;
-      if (aimed) {
-        // 已转到位：当前及相邻两个可到达朝向里有一个能打，就原地等冷却；都打不了说明这个角度无效，立刻放弃
-        if (_shotCheck(S, me.x, me.y, me.angle, sens) || _shotCheck(S, me.x, me.y, me.angle - _TURN, sens) || _shotCheck(S, me.x, me.y, me.angle + _TURN, sens)) {
-          if (S.tick % 6 === 0 && T - S.bAim.born < 3.0) S.bAim.until = T + 0.5;
-        } else {
-          S.badA = S.bAim.a; S.badUntil = T + 2.0; S.bFail++; S.bCdown = T + 1.5 * Math.min(4, S.bFail); S.bAim = null;
-        }
-      } else if (S.bAim && T < S.bAim.until) {
-        // 还没转到位才按几何续期；单个角度从选定起最多停留 1.5 秒
-        if (S.tick % 6 === 0 && T - S.bAim.born < 1.5 && _traceTo(S, me.x, me.y, S.bAim.a, tgt)) S.bAim.until = T + 0.5;
-      }
-      if (_scanStep(S, me, tgt, T)) {
-        if (S.sc.res !== null && !(S.bAim && T < S.bAim.until) && T >= S.bCdown) S.bAim = { a: S.sc.res, until: T + 0.6, born: T };
-        else if (S.sc.res === null && S.bAim && T >= S.bAim.until) S.bAim = null;
-      }
-    }
-    if (S.bAim && T < S.bAim.until) { mode = 'bounce'; Hd = S.bAim.a; }
-    else {
-      mode = 'seek';
+  else if (!tgt.los) {
+    mode = 'seek';
+    var reached = S.nav && Math.hypot(S.nav.x - mx, S.nav.y - my) < 22;
+    if (reached) S.nav = null;
+    if (!S.nav || T - S.navAt > 0.1) {
+      S.navAt = T;
       var wp = null;
-      try { wp = nextWaypoint(tgt.x, tgt.y, 3); } catch (e2) { wp = null; }
-      if (wp && isFinite(wp[0]) && isFinite(wp[1])) { G = wp; Hd = Math.atan2(wp[1] - me.y, wp[0] - me.x) * 180 / Math.PI; }
-      else {
-        var bear = Math.atan2(tgt.y - me.y, tgt.x - me.x) * 180 / Math.PI;
-        Hd = _detour(S, me, bear, T);
-        var rr = Hd * Math.PI / 180; G = [me.x + Math.cos(rr) * 120, me.y + Math.sin(rr) * 120];
-      }
+      try { wp = nextWaypoint(tdx, tdy, 3); } catch (err2) { wp = null; }
+      if (wp && isFinite(wp[0]) && isFinite(wp[1])) S.nav = { x: wp[0], y: wp[1] };
+      else if (!S.nav) S.nav = null;
     }
-  }
-  if (S.so && mode !== 'standoff' && mode !== 'engage') S.so = null;
-
-  // ---- 寻路时原地发呆（不走也不转）超过 0.8 秒：视为被卡住，直接脱困 ----
-  S.idle = (mode === 'seek' && S.last[0] === 0 && S.last[1] === 0) ? S.idle + 1 : 0;
-  if (S.idle >= 50 && T >= S.uUntil) {
-    S.uUntil = T + 0.9; S.uStart = T; S.uTurn = -S.uTurn; S.idle = 0; S.hist = []; S.det = null; mode = 'unstick';
-  }
-
-  // ---- 来弹（含自己的反弹弹）逐颗按真实轨迹模拟 1.5s ----
-  var HZ = 90, bl = [];
-  for (i = 0; i < obs.bullets.length; i++) {
-    var ob = obs.bullets[i], bd2 = Math.hypot(ob.x - me.x, ob.y - me.y);
-    if (bd2 < 1000) bl.push([bd2, ob]);
-  }
-  bl.sort(function (a, b) { return a[0] - b[0]; });
-  var bps = [];
-  for (i = 0; i < bl.length && i < 6; i++) bps.push(_bulletPath(S, bl[i][1], HZ, obs.me));
-
-  // ---- 评估 9 个动作：安全 → 开火复核 → 朝向/推进 ----
-  var K = 6, mx = new Float64Array(HZ + 1), my = new Float64Array(HZ + 1);
-  var best = null, bestSc = -1e18, bestPose = null, shotCache = {};
-  for (i = 0; i < _ACTS.length; i++) {
-    var th = _ACTS[i][0], tn = _ACTS[i][1];
-    _myTraj(S, me, th, tn, HZ, 40, mx, my);
-    var a1 = me.angle + tn * _TURN, aK = me.angle + tn * _TURN * K;
-    var hit = _hitTick(bps, mx, my), sc = 0;
-    if (hit < 1e9) sc -= hit <= 60 ? 1000 + (60 - hit) * 3 : 350;
-    if (me.canFire) {
-      // 同一转向下前进/倒车只差 1.8px，射击复核按转向分组（停车位姿）算一次，最终动作再精确复核
-      var sk = shotCache[tn];
-      if (sk === undefined) {
-        sk = shotCache[tn] = _shotCheck(S, me.x, me.y, a1, sens);
+    if (S.nav) { gx = S.nav.x; gy = S.nav.y; hasGoal = true; }
+    else {
+      var bear = normDeg(Math.atan2(tdy - my, tdx - mx) * G_R2D);
+      if (!S.det || T >= S.det.until) {
+        var free0 = gFreeRay(S, mx, my, bear, 90);
+        if (free0 >= 90) S.det = { a: bear, until: T + 0.5, side: 0 };
+        else {
+          var offs = [30, -30, 60, -60, 90, -90, 135, -135, 180], bestA = bear, bs = -1e9, bside = 0;
+          for (k = 0; k < offs.length; k++) {
+            var fa = normDeg(bear + offs[k]);
+            var fs = gFreeRay(S, mx, my, fa, 240) - Math.abs(offs[k]) * 0.6;
+            if (S.det && offs[k] !== 0 && S.det.side === (offs[k] > 0 ? 1 : -1)) fs += 25;
+            if (fs > bs) { bs = fs; bestA = fa; bside = offs[k] > 0 ? 1 : -1; }
+          }
+          S.det = { a: bestA, until: T + 0.7, side: bside };
+        }
       }
-      if (sk) sc += 300;
+      gx = mx + Math.cos(S.det.a * DEG) * 90; gy = my + Math.sin(S.det.a * DEG) * 90; hasGoal = true;
     }
+  } else {
+    S.nav = null;
+    if (inSO) {
+      mode = 'flank';
+      if (T - S.so.upd > 0.4) {
+        var ta = td.angle * DEG, tcx = Math.cos(ta), tcy = Math.sin(ta);
+        var tail = [tdx - tcx * 60, tdy - tcy * 60], nose = [tdx + tcx * 60, tdy + tcy * 60];
+        var okT = tail[0] > 20 && tail[0] < S.aw - 20 && tail[1] > 20 && tail[1] < S.ah - 20 && !gBlocked(S, tail[0], tail[1]) && gClearLine(S, mx, my, tail[0], tail[1], 14);
+        var okN = nose[0] > 20 && nose[0] < S.aw - 20 && nose[1] > 20 && nose[1] < S.ah - 20 && !gBlocked(S, nose[0], nose[1]) && gClearLine(S, mx, my, nose[0], nose[1], 14);
+        var side = S.so.side;
+        if (side === 0) side = okT ? 1 : (okN ? -1 : (Math.hypot(tail[0] - mx, tail[1] - my) < Math.hypot(nose[0] - mx, nose[1] - my) ? 1 : -1));
+        S.so.side = side; S.so.upd = T;
+        S.so.pt = side === 1 ? tail : nose;
+      }
+      if (S.so.pt) { gx = S.so.pt[0]; gy = S.so.pt[1]; hasGoal = true; }
+    } else mode = 'engage';
+  }
+
+  // ---- 瞄准：直射候选；不行则反弹瞄准 ----
+  S.aimAng = normDeg(Math.atan2(tdy - my, tdx - mx) * G_R2D);
+  if (mode !== 'seek' || tgt.los) {
+    if (!S.aimAt || T - S.aimAt > 0.045 || S.tgtId !== S.aimTgt) { gPickAim(S, me, ens); S.aimAt = T; S.aimTgt = S.tgtId; }
+  }
+  if (S.aimTier <= 0 && d0 <= 650 && S.tick % 6 === 0) gBankScan(S, me, tgt, ens, T);
+  if (S.aimTier > 0) S.bank = null;
+  if (S.bank && T - S.bank.born > 1.5) S.bank = null;
+
+  var goalAng = Math.atan2(gy - my, gx - mx) * G_R2D;
+  var aimAng = S.aimAng, aimW;
+  // 有射机会时以对准为先：必中级方案权重大，避免被炮线/位移项带得来回摆
+  if (S.aimTier >= 100) aimW = 5.0;
+  else if (S.aimTier >= 90) aimW = 3.5;
+  else if (S.aimTier > 0) aimW = 2.0;
+  else if (S.bank && T < S.bank.until) { aimAng = S.bank.ang; aimW = 0.6; }
+  else if (mode === 'seek' || mode === 'flank') { aimAng = goalAng; aimW = 0.3; }
+  else aimW = 0.4;
+
+  // ---- 开火可行性按转向方向缓存（停车位姿，位差 ≤1.8px，最终再精确复核）----
+  var fireOK = S.fireOK, fireTier = S.fireTier;
+  if (me.canFire) {
+    for (var s3 = -1; s3 <= 1; s3++) {
+      var tier3 = gShot(S, mx, my, normDeg(ang + s3 * turnStep), ens);
+      var ok3 = gCanFire(S);
+      fireOK[s3 + 1] = ok3; fireTier[s3 + 1] = tier3;
+    }
+  } else { fireOK[0] = fireOK[1] = fireOK[2] = false; }
+
+  // ---- 枚举开环计划并打分 ----
+  // 计划只需推演到「最后一颗来弹消失」为止；没有来弹时只看 24 tick（战术项用到 p6/p20/p24）
+  var H = 24, px = S.px, py = S.py, NE = ens.length;
+  var bx = S.bx, by = S.by, bx2 = S.bx2, by2 = S.by2, bk = S.bk, bl = S.bl;
+  for (k = 0; k < nb; k++) { if (bl[k] > H) H = bl[k]; }
+  var ux0 = d0 > 1 ? (tdx - mx) / d0 : 1, uy0 = d0 > 1 ? (tdy - my) / d0 : 0;
+  var th0 = tgt.gunOff;
+  var bestSc = -1e18, bestThr = 0, bestTd = 0, bestX1 = mx, bestY1 = my, bestA1 = ang;
+  var p, thr, tt, tdir, rem, x, y, a, r, nx, ny, k2, dx, dy, d2;
+
+  for (p = 0; p < G_PLANS.length; p += 2) {
+    thr = G_PLANS[p]; tt = G_PLANS[p + 1];
+    tdir = tt < 0 ? -1 : (tt > 0 ? 1 : 0);
+    rem = tt < 0 ? -tt : tt;
+    x = mx; y = my; a = ang;
+    px[0] = x; py[0] = y;
+    var x1 = x, y1 = y, a1 = ang, moved1 = 0;
+    for (k = 1; k <= H; k++) {
+      if (rem > 0) { a += tdir * turnStep; rem--; }
+      if (thr !== 0) {
+        r = a * DEG;
+        nx = x + Math.cos(r) * step * thr; ny = y + Math.sin(r) * step * thr;
+        if (k === 1 || gBlocked(S, nx, ny)) {
+          if (!gBlocked(S, nx, y)) x = nx;
+          if (!gBlocked(S, x, ny)) y = ny;
+        } else { x = nx; y = ny; }
+      }
+      px[k] = x; py[k] = y;
+      if (k === 1) { x1 = x; y1 = y; a1 = a; moved1 = Math.abs(x - mx) + Math.abs(y - my); }
+    }
+
+    var sc = 0, b, hit, near, e4, len;
+    // (1) 来弹：逐颗按真实反弹轨迹比对
+    for (b = 0; b < nb; b++) {
+      var st = b * G_H; len = bl[b]; hit = 0; near = 999;
+      for (k = 1; k <= len; k++) {
+        if (!bk[st + k - 1]) continue;
+        dx = bx[st + k - 1] - px[k]; dy = by[st + k - 1] - py[k]; d2 = dx * dx + dy * dy;
+        if (d2 < 361) { hit = k; break; }
+        dx = bx2[st + k - 1] - px[k]; dy = by2[st + k - 1] - py[k]; d2 = dx * dx + dy * dy;
+        if (d2 < 361) { hit = k; break; }
+        if (k <= 50 && d2 < near * near) near = Math.sqrt(d2);
+      }
+      if (hit) sc -= 1e6 - hit * 1500;
+      else if (near < 38) sc -= (38 - near) * 1.2;
+    }
+    // (2) 敌方炮线（敌车可能马上打出的直线弹）
+    for (var ei = 0; ei < NE; ei++) {
+      e4 = ens[ei];
+      if (e4.d > 620) continue;
+      var rdy = (e4.t.canFire ? 1 : 0.25) * (S.aimTier > 0 ? 0.4 : 1);
+      var prox = 1 - e4.d / 620; if (prox < 0.15) prox = 0.15;
+      dx = px[24] - e4.x; dy = py[24] - e4.y;
+      var off = Math.abs(angleDiff(e4.t.angle, Math.atan2(dy, dx) * G_R2D));
+      if (off < 30 && gClearLine(S, e4.x, e4.y, px[24], py[24], 2)) sc -= (30 - off) * 14 * rdy * prox;
+      dx = px[6] - e4.x; dy = py[6] - e4.y;
+      off = Math.abs(angleDiff(e4.t.angle, Math.atan2(dy, dx) * G_R2D));
+      if (off < 15 && gClearLine(S, e4.x, e4.y, px[6], py[6], 2)) sc -= (15 - off) * 10 * rdy * prox;
+      var dd2 = Math.hypot(px[24] - e4.x, py[24] - e4.y);
+      if (dd2 < 46) sc -= (46 - dd2) * 2;
+    }
+    // (3) 开火机会
+    if (fireOK[tdir + 1]) sc += 700 + fireTier[tdir + 1] * 2;
+    // (4) 战术
     if (mode === 'unstick') {
-      var ph1 = (T - S.uStart) < (S.uUntil - S.uStart) * 0.5;
-      if ((ph1 && th === -1) || (!ph1 && th === 1)) sc += 40;
-      if (tn === S.uTurn) sc += 10;
+      var first = (T - S.unstStart) < (S.unstUntil - S.unstStart) * 0.55;
+      if ((first && thr === -1) || (!first && thr === 1)) sc += 60;
+      if (tdir === S.unstSide) sc += 25;
     } else {
-      var e1 = Math.abs(angleDiff(a1, Hd)), eK = Math.abs(angleDiff(aK, Hd));
-      sc -= 3 * e1 + eK;
-      if (th !== 0 && e1 > 70) sc -= 15;
-      if (mode === 'engage') {
-        var d0 = Math.max(tgt.d, dmin), dK = Math.max(Math.hypot(mx[K] - tgt.x, my[K] - tgt.y), dmin);
-        sc += 2 * (d0 - dK);
-      } else if (mode === 'bounce') {
-        if (th === 0) sc += 6;
-      } else if (G) {
-        sc += 2 * (Math.hypot(me.x - G[0], me.y - G[1]) - Math.hypot(mx[K] - G[0], my[K] - G[1]));
+      var dispX = px[20] - mx, dispY = py[20] - my;
+      var turnErr = Math.abs(angleDiff(a1, aimAng));
+      sc -= turnErr * aimW;
+      if (hasGoal) {
+        var gdx = gx - mx, gdy = gy - my, gd = Math.hypot(gdx, gdy);
+        if (gd > 1) sc += (dispX * gdx + dispY * gdy) / gd * 3.0;
+        sc -= Math.abs(angleDiff(a1, goalAng)) * 0.25;
+        if (Math.abs(angleDiff(ang, goalAng)) > 100) {
+          if (thr === 0) sc += 20;
+          else if (gBlocked(S, mx + Math.cos(ang * DEG) * 30, my + Math.sin(ang * DEG) * 30)) sc -= 20;
+        }
+      } else {
+        var want = (d0 - dd) * 0.5;
+        if (want > 30) want = 30; else if (want < -30) want = -30;
+        sc += (dispX * ux0 + dispY * uy0) / 36.7 * want;
+        // 绕到敌车车尾方向：我相对它炮口的偏角（120° 以上已算侧面/后方，不再奖励）
+        var th20 = Math.abs(angleDiff(td.angle, Math.atan2(py[20] - tdy, px[20] - tdx) * G_R2D));
+        if (th20 > 120) th20 = 120;
+        if (th0 > 120) th0 = 120;
+        if (S.aimTier <= 0) sc += (th20 - th0) * 2.0;
       }
+      if (thr !== 0) { sc += 4; if (moved1 < 0.5) sc -= 45; }
+      var wd = gWallDist(S, px[20], py[20]);
+      if (wd < 24) sc -= (24 - wd) * 2.5;
     }
-    if (th !== 0) { sc += 2; if (mx[1] === me.x && my[1] === me.y) sc -= 8; }
-    if (th === S.last[0] && tn === S.last[1]) sc += 4;
-    if (sc > bestSc) { bestSc = sc; best = _ACTS[i]; bestPose = [mx[1], my[1], a1]; }
+    if (S.dbg) S.dbg.push([thr, tt, Math.round(sc)]);
+    if (tdir === S.lastTurn) sc += 3;
+    if (thr === S.lastThr && tdir === S.lastTurn) sc += 6;
+    if (sc > bestSc) { bestSc = sc; bestThr = thr; bestTd = tdir; bestX1 = x1; bestY1 = y1; bestA1 = a1; }
   }
 
-  var fire = !!(me.canFire && _shotCheck(S, bestPose[0], bestPose[1], bestPose[2], sens));
+  // ---- 用选中动作执行后的位姿（含近似分离）最终复核开火 ----
+  // 近距必中机会：炮口只差 ≤12° 就强制转向瞄准（避免被贴墙/滞回项带走错失开火）
+  if (S.aimTier >= 90 && tgt.los && d0 <= 140 && me.canFire && bestSc > -1e5) {
+    var ad = angleDiff(ang, S.aimAng);
+    if (Math.abs(ad) <= 12) { bestTd = ad > 0 ? 1 : (ad < 0 ? -1 : bestTd); bestA1 = normDeg(ang + bestTd * turnStep); }
+  }
+  var fx = bestX1, fy = bestY1;
+  for (i = 0; i < NE; i++) {
+    var e5 = ens[i], sdx = fx - e5.x, sdy = fy - e5.y, sd = Math.hypot(sdx, sdy);
+    if (sd < 30 && sd > 1e-6) {
+      var push = (28 - sd) * 0.5;
+      var qx = fx + (sdx / sd) * push, qy = fy + (sdy / sd) * push;
+      if (!gBlocked(S, qx, qy)) { fx = qx; fy = qy; }
+    }
+  }
+  var fire = false;
+  if (me.canFire) {
+    gShot(S, fx, fy, normDeg(bestA1), ens);
+    fire = gCanFire(S);
+  }
   if (fire) {
     S.lastFire = T; S.quiet = -1;
-    if (S.so) S.so.until = Math.min(S.so.until, T + 0.3);
-    if (mode === 'bounce') S.bFail = 0;
+    if (S.so) S.so.until = Math.min(S.so.until, T + 0.4);
   }
-  S.last = [best[0], best[1]];
-  return { up: best[0] === 1, down: best[0] === -1, left: best[1] === -1, right: best[1] === 1, fire: fire };
+  S.idle = (bestThr === 0 && bestTd === 0 && mode === 'seek') ? S.idle + 1 : 0;
+  S.lastThr = bestThr; S.lastTurn = bestTd; S.mode = mode;
+  if (S.dbg && typeof log === 'function') {
+    var dbgTop = S.dbg.slice().sort(function (q, w) { return w[2] - q[2]; }).slice(0, 8);
+    log('dbg', mode, 'aim', Math.round(S.aimAng), S.aimTier, 'd', Math.round(d0), 'fireOK', fireOK.join(''), dbgTop.map(function (r) { return (r[0] === 1 ? '+' : r[0] === -1 ? '-' : '0') + (r[1] < 0 ? 'L' + (-r[1]) : r[1] > 0 ? 'R' + r[1] : '=') + ':' + r[2]; }).join(' '));
+  }
+
+  return { up: bestThr === 1, down: bestThr === -1, left: bestTd === -1, right: bestTd === 1, fire: fire };
 }

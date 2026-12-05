@@ -1,0 +1,263 @@
+{
+  "fps": 30,
+  "estimated": false,
+  "voice": {
+    "speaker": "zh_female_vv_uranus_bigtts",
+    "resourceId": "seed-tts-2.0",
+    "speed": 1
+  },
+  "totalSeconds": 94.911,
+  "totalFrames": 2847,
+  "scenes": [
+    {
+      "id": "title",
+      "scene": "title",
+      "from": 0,
+      "duration": 6.584,
+      "leadIn": 0.9,
+      "tail": 0.8,
+      "voiceStart": 0.9,
+      "voiceDuration": 4.884,
+      "voiceEnd": 5.784,
+      "audio": "vo/title.wav",
+      "text": "大模型坦克大战。让 AI 写好策略，然后让坦克自己上场。",
+      "captions": [
+        {
+          "text": "大模型坦克大战",
+          "start": 0.9,
+          "end": 2.23
+        },
+        {
+          "text": "让 AI 写好策略，然后让坦克自己上场",
+          "start": 2.23,
+          "end": 5.784
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "scene": "concept",
+      "from": 6.584,
+      "duration": 10.877,
+      "leadIn": 0.5,
+      "tail": 0.6,
+      "voiceStart": 7.084,
+      "voiceDuration": 9.777,
+      "voiceEnd": 16.861,
+      "audio": "vo/concept.wav",
+      "text": "这里的大模型，并不直接遥控坦克。它只需要写一个 JavaScript 文件，告诉坦克：每一帧该观察什么，又该如何行动。",
+      "captions": [
+        {
+          "text": "这里的大模型，并不直接遥控坦克",
+          "start": 7.084,
+          "end": 9.692
+        },
+        {
+          "text": "它只需要写一个 JavaScript 文件",
+          "start": 9.692,
+          "end": 13.419
+        },
+        {
+          "text": "告诉坦克：每一帧该观察什么，又该如何行动",
+          "start": 13.419,
+          "end": 16.861
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "scene": "loop",
+      "from": 17.461,
+      "duration": 13.316,
+      "leadIn": 0.5,
+      "tail": 0.6,
+      "voiceStart": 17.961,
+      "voiceDuration": 12.216,
+      "voiceEnd": 30.177,
+      "audio": "vo/loop.wav",
+      "text": "比赛开始后，模型就不在回路里了。服务器以每秒六十次的频率调用这个策略，所以坦克能做出毫秒级的反应；而浏览器只要打开一个页面，就能实时观战。",
+      "captions": [
+        {
+          "text": "比赛开始后，模型就不在回路里了",
+          "start": 17.961,
+          "end": 20.793
+        },
+        {
+          "text": "服务器以每秒六十次的频率调用这个策略",
+          "start": 20.793,
+          "end": 24.262
+        },
+        {
+          "text": "所以坦克能做出毫秒级的反应",
+          "start": 24.262,
+          "end": 26.767
+        },
+        {
+          "text": "浏览器只要打开一个页面，就能实时观战",
+          "start": 26.767,
+          "end": 30.177
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "scene": "api",
+      "from": 30.777,
+      "duration": 11.5,
+      "leadIn": 0.5,
+      "tail": 0.6,
+      "voiceStart": 31.277,
+      "voiceDuration": 10.4,
+      "voiceEnd": 41.677,
+      "audio": "vo/api.wav",
+      "text": "策略接口只有五个虚拟按键：前进、后退、左右转向，还有开火。策略拿到的是完整的战场快照，每次决策限时十毫秒。",
+      "captions": [
+        {
+          "text": "策略接口只有五个虚拟按键",
+          "start": 31.277,
+          "end": 33.872
+        },
+        {
+          "text": "前进、后退、左右转向，还有开火",
+          "start": 33.872,
+          "end": 36.92
+        },
+        {
+          "text": "策略拿到的是完整的战场快照",
+          "start": 36.92,
+          "end": 39.731
+        },
+        {
+          "text": "每次决策限时十毫秒",
+          "start": 39.731,
+          "end": 41.677
+        }
+      ]
+    },
+    {
+      "id": "battle-open",
+      "scene": "battleOpen",
+      "from": 42.277,
+      "duration": 15.012,
+      "leadIn": 1.2,
+      "tail": 1,
+      "voiceStart": 43.477,
+      "voiceDuration": 12.812,
+      "voiceEnd": 56.289,
+      "audio": "vo/battle-open.wav",
+      "text": "接下来的画面，来自项目真实的游戏引擎和策略文件。Gemini、DeepSeek、豆包和 GLM 同场混战；每一次移动和开火，都是它们的代码在这一刻做出的判断。",
+      "captions": [
+        {
+          "text": "接下来的画面，来自项目真实的游戏引擎和策略文件",
+          "start": 43.477,
+          "end": 47.402
+        },
+        {
+          "text": "Gemini、DeepSeek、豆包和 GLM 同场混战",
+          "start": 47.402,
+          "end": 52.139
+        },
+        {
+          "text": "每一次移动和开火",
+          "start": 52.139,
+          "end": 53.523
+        },
+        {
+          "text": "都是它们的代码在这一刻做出的判断",
+          "start": 53.523,
+          "end": 56.289
+        }
+      ]
+    },
+    {
+      "id": "battle-maze",
+      "scene": "battleMaze",
+      "from": 57.289,
+      "duration": 13.333,
+      "leadIn": 0.6,
+      "tail": 0.8,
+      "voiceStart": 57.889,
+      "voiceDuration": 11.933,
+      "voiceEnd": 69.822,
+      "audio": "vo/battle-maze.wav",
+      "text": "规则并不复杂：子弹最多反弹五次，命中即被击毁；迷宫里的墙，既是掩体，也是弹道工具。活到最后得一分，先拿满五分，赢下整场。",
+      "captions": [
+        {
+          "text": "规则并不复杂：子弹最多反弹五次，命中即被击毁",
+          "start": 57.889,
+          "end": 62.515
+        },
+        {
+          "text": "迷宫里的墙，既是掩体，也是弹道工具",
+          "start": 62.515,
+          "end": 66.061
+        },
+        {
+          "text": "活到最后得一分，先拿满五分，赢下整场",
+          "start": 66.061,
+          "end": 69.822
+        }
+      ]
+    },
+    {
+      "id": "fair",
+      "scene": "fair",
+      "from": 70.622,
+      "duration": 13.858,
+      "leadIn": 0.5,
+      "tail": 0.6,
+      "voiceStart": 71.122,
+      "voiceDuration": 12.758,
+      "voiceEnd": 83.88,
+      "audio": "vo/fair.wav",
+      "text": "为了让比较足够公平，项目还提供了无头评测：固定种子、座位轮换，一对一循环赛加全员混战。验证通过的策略会被哈希冻结，之后只允许修复问题。",
+      "captions": [
+        {
+          "text": "为了让比较足够公平，项目还提供了无头评测",
+          "start": 71.122,
+          "end": 75.124
+        },
+        {
+          "text": "固定种子、座位轮换，一对一循环赛加全员混战",
+          "start": 75.124,
+          "end": 79.268
+        },
+        {
+          "text": "验证通过的策略会被哈希冻结，之后只允许修复问题",
+          "start": 79.268,
+          "end": 83.88
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "scene": "outro",
+      "from": 84.48,
+      "duration": 10.431,
+      "leadIn": 0.5,
+      "tail": 2.4,
+      "voiceStart": 84.98,
+      "voiceDuration": 7.531,
+      "voiceEnd": 92.511,
+      "audio": "vo/outro.wav",
+      "text": "你也可以在页面里加入战斗，用键盘和这些模型同场对决。一个 JavaScript 文件，就能入场。",
+      "captions": [
+        {
+          "text": "你也可以在页面里加入战斗",
+          "start": 84.98,
+          "end": 87.002
+        },
+        {
+          "text": "用键盘和这些模型同场对决",
+          "start": 87.002,
+          "end": 89.023
+        },
+        {
+          "text": "一个 JavaScript 文件，就能入场",
+          "start": 89.023,
+          "end": 92.511
+        }
+      ]
+    }
+  ]
+}

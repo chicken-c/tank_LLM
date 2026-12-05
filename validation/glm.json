@@ -1,0 +1,675 @@
+{
+  "generatedAt": "2026-12-05T11:39:09.710Z",
+  "strategy": {
+    "name": "glm",
+    "file": "/Users/leikangming/Documents/claude/tank/strategies/glm.js",
+    "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+    "bytes": 33744
+  },
+  "opponent": "gemini",
+  "opponentFile": "strategies/gemini.js",
+  "opponentHash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+  "config": {
+    "games": 10,
+    "baseSeed": "20260101",
+    "fixedMap": false,
+    "roundSeconds": 60,
+    "mapStyle": "maze"
+  },
+  "games": [
+    {
+      "index": 1,
+      "seed": "20260101-g1",
+      "winner": "gemini",
+      "drawReason": null,
+      "duration": 10.049999999999429,
+      "players": [
+        {
+          "name": "glm",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 603,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 594.5395620000004,
+          "avgMs": 0.9859694228855728,
+          "maxMs": 3.0972089999999994,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 0.45,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.38
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 603,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 314.2495839999996,
+          "avgMs": 0.5211435887230507,
+          "maxMs": 3.8790830000000014,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0.45,
+            "aimedSec": 0.03,
+            "heldSec": 0.02,
+            "longestQuietSec": 0.3
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "seed": "20260101-g2",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 22.749999999998707,
+      "players": [
+        {
+          "name": "gemini",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1365,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 781.4700730000011,
+          "avgMs": 0.5725055479853488,
+          "maxMs": 2.8714579999999614,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 5.73,
+            "aimedSec": 0.33,
+            "heldSec": 0.33,
+            "longestQuietSec": 3.07
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "glm",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1365,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1575.6158270000099,
+          "avgMs": 1.1542973091575164,
+          "maxMs": 3.3007080000002134,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 5.73,
+            "aimedSec": 0.08,
+            "heldSec": 0,
+            "longestQuietSec": 0.8
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "seed": "20260101-g3",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 17.799999999998988,
+      "players": [
+        {
+          "name": "glm",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1068,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1251.7096970000148,
+          "avgMs": 1.1720128249063808,
+          "maxMs": 2.700042000000394,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 6.88,
+            "aimedSec": 0.05,
+            "heldSec": 0.05,
+            "longestQuietSec": 1.65
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1068,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 634.2838070000089,
+          "avgMs": 0.5938986956928922,
+          "maxMs": 3.121208999999908,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 6.88,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 2
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "seed": "20260101-g4",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 27.783333333331754,
+      "players": [
+        {
+          "name": "gemini",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1667,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 993.2689750000227,
+          "avgMs": 0.5958422165567022,
+          "maxMs": 3.2119170000005397,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 12.72,
+            "aimedSec": 0.12,
+            "heldSec": 0.1,
+            "longestQuietSec": 3.03
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "glm",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1667,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1999.169990000014,
+          "avgMs": 1.199262141571694,
+          "maxMs": 2.5751250000002983,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 12.72,
+            "aimedSec": 0.1,
+            "heldSec": 0.07,
+            "longestQuietSec": 1.43
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "seed": "20260101-g5",
+      "winner": "gemini",
+      "drawReason": null,
+      "duration": 35.333333333331325,
+      "players": [
+        {
+          "name": "glm",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 2120,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 2778.4532340000296,
+          "avgMs": 1.3105911481132215,
+          "maxMs": 3.1769580000000133,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 14.45,
+            "aimedSec": 0.18,
+            "heldSec": 0.13,
+            "longestQuietSec": 2.18
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 2120,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1336.3107410000266,
+          "avgMs": 0.6303352551886918,
+          "maxMs": 3.087207999999009,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 14.45,
+            "aimedSec": 0.02,
+            "heldSec": 0.02,
+            "longestQuietSec": 3.48
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "seed": "20260101-g6",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 9.483333333332794,
+      "players": [
+        {
+          "name": "gemini",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 569,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 313.7864900000004,
+          "avgMs": 0.5514701054481553,
+          "maxMs": 2.845792000000074,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 0.97,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.78
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "glm",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 569,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 623.4351640000023,
+          "avgMs": 1.0956681265377897,
+          "maxMs": 2.3088339999994787,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 0.97,
+            "aimedSec": 0.03,
+            "heldSec": 0,
+            "longestQuietSec": 0.52
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "seed": "20260101-g7",
+      "winner": "gemini",
+      "drawReason": null,
+      "duration": 25.84999999999853,
+      "players": [
+        {
+          "name": "glm",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1551,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1923.3639889999886,
+          "avgMs": 1.240079941328168,
+          "maxMs": 3.630083999998533,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 11.1,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 1.07
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1551,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 967.7446470000141,
+          "avgMs": 0.6239488375241871,
+          "maxMs": 3.351708999998664,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 11.1,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 2.2
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "seed": "20260101-g8",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 28.249999999998394,
+      "players": [
+        {
+          "name": "gemini",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 1695,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 970.298393999934,
+          "avgMs": 0.5724474300884567,
+          "maxMs": 3.0876250000001164,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 11.22,
+            "aimedSec": 0.33,
+            "heldSec": 0.33,
+            "longestQuietSec": 3.38
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "glm",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 1695,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1981.3697859999138,
+          "avgMs": 1.1689497262536364,
+          "maxMs": 2.8364999999976135,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 11.22,
+            "aimedSec": 0.1,
+            "heldSec": 0.03,
+            "longestQuietSec": 1.83
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "seed": "20260101-g9",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 15.76666666666577,
+      "players": [
+        {
+          "name": "glm",
+          "seat": 0,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 946,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 1070.0147569999172,
+          "avgMs": 1.1310938234671428,
+          "maxMs": 2.916625000001659,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 3.43,
+            "aimedSec": 0.08,
+            "heldSec": 0.05,
+            "longestQuietSec": 2.32
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "gemini",
+          "seat": 1,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 946,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 521.1193090000233,
+          "avgMs": 0.5508660771670437,
+          "maxMs": 3.161667000000307,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 3.43,
+            "aimedSec": 0.03,
+            "heldSec": 0.03,
+            "longestQuietSec": 1.35
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "seed": "20260101-g10",
+      "winner": "glm",
+      "drawReason": null,
+      "duration": 11.299999999999358,
+      "players": [
+        {
+          "name": "gemini",
+          "seat": 0,
+          "bot": false,
+          "score": 0,
+          "kills": 0,
+          "deaths": 1,
+          "suicides": 0,
+          "calls": 678,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 386.8213719999876,
+          "avgMs": 0.5705329970501292,
+          "maxMs": 3.014041999998881,
+          "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+          "standoff": {
+            "closeSec": 1.25,
+            "aimedSec": 0,
+            "heldSec": 0,
+            "longestQuietSec": 0.4
+          },
+          "logs": [],
+          "error": null
+        },
+        {
+          "name": "glm",
+          "seat": 1,
+          "bot": false,
+          "score": 1,
+          "kills": 1,
+          "deaths": 0,
+          "suicides": 0,
+          "calls": 678,
+          "errors": 0,
+          "timeouts": 0,
+          "totalMs": 761.8889880000424,
+          "avgMs": 1.1237300707965228,
+          "maxMs": 3.51787499999773,
+          "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+          "standoff": {
+            "closeSec": 1.25,
+            "aimedSec": 0.02,
+            "heldSec": 0,
+            "longestQuietSec": 0.38
+          },
+          "logs": [],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "name": "glm",
+      "kind": "strategy",
+      "hash": "6c177dcb3f4d41be72cbadd434cb90a521952210ac2498cf67fb118a28ec8867",
+      "wins": 7,
+      "draws": 0,
+      "losses": 3,
+      "seats": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "calls": 12262,
+      "errors": 0,
+      "timeouts": 0,
+      "totalMs": 14559.560993999934,
+      "maxMs": 3.630083999998533,
+      "kills": 7,
+      "deaths": 3,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 68.2,
+        "aimedSec": 0.64,
+        "heldSec": 0.33,
+        "longestQuietSec": 2.32
+      },
+      "seatCounts": {
+        "0": 5,
+        "1": 5
+      },
+      "avgMs": 1.1873724509867831,
+      "winRate": 0.7,
+      "suicideRate": 0
+    },
+    {
+      "name": "gemini",
+      "kind": "strategy",
+      "hash": "cd13defacea83531aaf9ec2d14ab66abd204123a071cae5a6cf68467523f9d15",
+      "wins": 3,
+      "draws": 0,
+      "losses": 7,
+      "seats": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "calls": 12262,
+      "errors": 0,
+      "timeouts": 0,
+      "totalMs": 7219.353392000018,
+      "maxMs": 3.8790830000000014,
+      "kills": 3,
+      "deaths": 7,
+      "suicides": 0,
+      "standoff": {
+        "closeSec": 68.2,
+        "aimedSec": 0.88,
+        "heldSec": 0.83,
+        "longestQuietSec": 3.48
+      },
+      "seatCounts": {
+        "0": 5,
+        "1": 5
+      },
+      "avgMs": 0.5887582280215314,
+      "winRate": 0.3,
+      "suicideRate": 0
+    }
+  ]
+}

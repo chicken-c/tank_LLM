@@ -2,662 +2,554 @@
  * doubao 坦克策略
  *
  * 一、怎样识别一次可命中的直射：
- *   每个 tick 先按引擎顺序预测「转完 2.5°、走完 1.83px」后的车体位姿，炮口取车头前 20px。
- *   炮口不碰墙、视线通畅后，用解析式射线-圆求交同时检查敌车当前中心、以及按其车头方向
- *   前进/倒车一个弹道飞行时间后的两个可达端点；弹道落在 17.5px 命中半径内即开火。
- *   自伤只对反弹过（bounce≥1）的弹道段判定，0 次反弹的己方子弹不会伤到自己。
+ *   选定动作后先按引擎顺序预测「转完 2.5°、走完一步」后的车体位姿，炮口取车头前 20px；
+ *   炮口不碰墙、视线通畅后，用解析射线-圆求交同时检查敌车当前中心、按净位移速度外推的
+ *   提前点、以及沿敌车车头方向前进/倒车一个飞行时间后的两个可达端点；多数情形相交即开火。
+ *   贴脸对射时再用命中容差 asin(18/d) 做一次快速领射复核。反弹回自身 21px 内的弹道拒射。
  *
  * 二、近距离对峙怎样打破：
- *   累计「视线通、距离 ≤200px、冷却就绪却没开火」的安静时长；超过约 2s 就进入绕后状态，
- *   沿导航网格开到敌车车尾 75px 的轴线上再恢复射击；贴脸（<100px）时先倒车拉开到安全距离，
- *   不在原地前后反复挪动拖超时平局。
+ *   200px 内有射线、冷却就绪却连续约 2s 打不出枪，就锁定一个换位点（敌车前后轴侧面），
+ *   期间只认换位点不再来回摇头；到位或超时后重新瞄准。贴脸（<320px 且有射线）时车头
+ *   始终咬住目标，靠前后变速破坏对方提前量：自己装填时后撤，对方装填时压上去补枪。
  *
  * 三、没有射机时怎样换位：
- *   视线被墙挡住时用 nextWaypoint 逼近最近敌人；瞄准偏差大先原地转向；位置约 0.6s 不动则
- *   倒车并转向脱困。来弹威胁时对 9 组油门×转向推演 40 tick，选最安全且仍尽量对准敌车的动作；
- *   动作选定后再用新位姿复核开火，躲避分支不整体关火。
+ *   视线被墙挡住时，选挡射线那堵墙的端点外侧作为探出点；直达不通就用 nextWaypoint 沿
+ *   导航网格逼近。无射线但敌车在 420px 内时炮口先转向敌车，避免一开门被先手。位置约
+ *   0.23s 不动则扫描开阔方向驶出脱困。来弹按反弹轨迹推演 1.5s，对 7 组油门×转向
+ *   动作逐帧模拟车身选最安全方案；躲完仍用新位姿复核开火，躲避分支不整体关火。
  */
 
 const R = Math.PI / 180;
-const DT = 1 / 60;
-const TURN_STEP = 150 / 60; // 每 tick 转向量（度）
-const MOVE_STEP = 110 / 60; // 每 tick 位移（px）
-const MUZZLE = 20;
-const BS = 320; // 子弹速度
-const BR = 4; // 子弹半径
-const TANK_R = 14;
-const WALL_HALF = 4;
-const PAD = BR + WALL_HALF; // 墙体碰撞盒外扩
-const HIT_R = 17.5; // 命中判定半径（略保守于 18）
-const HIT_R2 = HIT_R * HIT_R;
-const SELF_R2 = 22 * 22; // 反弹自伤判定半径
-const SAFE_R2 = 21 * 21; // 躲弹安全半径
-const THREAT_R2 = 27 * 27; // 触发躲弹的来弹半径
-const MAX_BOUNCE = 5;
-const SHOT_T = 2.0; // 开火弹道最长推演时间（秒）≈ 640px
-const THREAT_T = 1.0; // 来弹威胁推演时间（秒）
-const GRID = 64; // 墙段索引格边长 px
-const NEAR_WALL = 34; // 炮口前方这么近就有墙时拒射，避免立刻反弹
+const clamp = (x, l, h) => Math.max(l, Math.min(h, x));
+const stop = () => ({ up: false, down: false, left: false, right: false, fire: false });
 
-function idle() {
-  return { up: false, down: false, left: false, right: false, fire: false };
-}
-
-function wrap360(a) {
-  const d = a % 360;
-  return d < 0 ? d + 360 : d;
-}
-
-function adiff(from, to) {
-  return ((to - from + 540) % 360) - 180;
-}
-
-function ptSeg2(px, py, ax, ay, bx, by) {
-  const vx = bx - ax;
-  const vy = by - ay;
-  const l2 = vx * vx + vy * vy;
-  let t = l2 > 0 ? ((px - ax) * vx + (py - ay) * vy) / l2 : 0;
-  t = t < 0 ? 0 : t > 1 ? 1 : t;
-  const dx = px - (ax + t * vx);
-  const dy = py - (ay + t * vy);
-  return dx * dx + dy * dy;
-}
-
-function init(info) {
-  return undefined;
-}
-
-// ---------- 场景预处理：墙段碰撞盒 + 网格索引 ----------
-
-function buildScene(walls, w, h) {
-  const boxes = [];
+function setup(o, s) {
+  const C = o.constants || {};
+  const TC = C.TANK || {};
+  const BC = C.BULLET || {};
+  const walls = o.walls || [];
+  s.boxes = [];
   for (let i = 0; i < walls.length; i++) {
-    const wl = walls[i];
-    const x1 = Math.min(wl[0], wl[2]);
-    const y1 = Math.min(wl[1], wl[3]);
-    const x2 = Math.max(wl[0], wl[2]);
-    const y2 = Math.max(wl[1], wl[3]);
-    boxes.push({
-      x1: x1 - PAD,
-      y1: y1 - PAD,
-      x2: x2 + PAD,
-      y2: y2 + PAD,
-      axis: x1 === x2 ? 1 : 2, // 1=竖墙翻 vx，2=横墙翻 vy
-    });
+    const w = walls[i];
+    const x1 = Math.min(w[0], w[2]);
+    const x2 = Math.max(w[0], w[2]);
+    const y1 = Math.min(w[1], w[3]);
+    const y2 = Math.max(w[1], w[3]);
+    s.boxes.push({ x1: x1, y1: y1, x2: x2, y2: y2, vert: x1 === x2 });
   }
-  const cols = Math.ceil(w / GRID) + 2;
-  const rows = Math.ceil(h / GRID) + 2;
-  const cells = new Array(cols * rows);
-  for (let i = 0; i < cells.length; i++) cells[i] = [];
-  for (let i = 0; i < boxes.length; i++) {
-    const b = boxes[i];
-    const c0 = Math.max(0, Math.floor(b.x1 / GRID));
-    const c1 = Math.min(cols - 1, Math.floor(b.x2 / GRID));
-    const r0 = Math.max(0, Math.floor(b.y1 / GRID));
-    const r1 = Math.min(rows - 1, Math.floor(b.y2 / GRID));
-    for (let r = r0; r <= r1; r++) {
-      const base = r * cols;
-      for (let c = c0; c <= c1; c++) cells[base + c].push(i);
-    }
-  }
-  return {
-    boxes: boxes,
-    cols: cols,
-    rows: rows,
-    cells: cells,
-    stamp: new Int32Array(boxes.length),
-    gen: 0,
-    buf: new Int32Array(boxes.length),
-    w: w,
-    h: h,
-  };
+  s.w = (o.arena && o.arena.width) || 1280;
+  s.h = (o.arena && o.arena.height) || 800;
+  s.pad = (C.WALL_THICKNESS || 8) / 2;
+  s.r = TC.radius || 14;
+  s.br = BC.radius || 4;
+  s.bs = BC.speed || 320;
+  s.bounces = BC.maxBounces !== undefined ? BC.maxBounces : 5;
+  s.nose = TC.muzzleOffset || 20;
+  s.speed = TC.speed || 110;
+  s.step = (TC.turnSpeed || 150) / 60;
+  s.tick = 0;
+  s.track = {};
+  s.band = null;
+  s.stuck = 0;
+  s.detach = 0;
+  s.detAng = null;
+  s.px = null;
+  s.py = null;
+  s.target = null;
+  s.flank = null;
+  s.wp = null;
+  s.quiet = 0;
+  s.relocate = null;
+  s.fired = null;
+  s.prevDrive = 0;
+  s.cut = 1;
+  s.bestDist = Infinity;
+  s.progress = 0;
+  s.avoid = null;
 }
 
-// 收集线段经过格子里的碰撞盒索引，写入 sc.buf，返回数量（去重）。
-function nearBoxesSeg(sc, x1, y1, x2, y2) {
-  const gen = (sc.gen += 1);
-  const stamp = sc.stamp;
-  const cells = sc.cells;
-  const cols = sc.cols;
-  const rows = sc.rows;
-  const out = sc.buf;
-  let n = 0;
-  const addCell = (r, c) => {
-    if (r < 0 || r >= rows || c < 0 || c >= cols) return;
-    const list = cells[r * cols + c];
-    for (let k = 0; k < list.length; k++) {
-      const id = list[k];
-      if (stamp[id] === gen) continue;
-      stamp[id] = gen;
-      out[n++] = id;
-    }
-  };
-
-  let cx = Math.floor(x1 / GRID);
-  let cy = Math.floor(y1 / GRID);
-  const ex = Math.floor(x2 / GRID);
-  const ey = Math.floor(y2 / GRID);
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const sx = dx > 0 ? 1 : dx < 0 ? -1 : 0;
-  const sy = dy > 0 ? 1 : dy < 0 ? -1 : 0;
-  const tdx = dx !== 0 ? Math.abs(GRID / dx) : Infinity;
-  const tdy = dy !== 0 ? Math.abs(GRID / dy) : Infinity;
-  let tmx = dx > 0 ? ((cx + 1) * GRID - x1) / dx : dx < 0 ? (cx * GRID - x1) / dx : Infinity;
-  let tmy = dy > 0 ? ((cy + 1) * GRID - y1) / dy : dy < 0 ? (cy * GRID - y1) / dy : Infinity;
-  addCell(cy, cx);
-  for (let guard = 0; guard < 512; guard++) {
-    if (cx === ex && cy === ey) break;
-    if (tmx < tmy) {
-      if (tmx > 1) break;
-      cx += sx;
-      tmx += tdx;
-    } else {
-      if (tmy > 1) break;
-      cy += sy;
-      tmy += tdy;
-    }
-    addCell(cy, cx);
+// 解析射线与扩张墙盒/边界求交；返回 [距离, 反射轴(1竖 2横 0无), 墙盒]。
+function cast(s, x, y, u, v, limit, r) {
+  let d = limit;
+  let axis = 0;
+  let wall = null;
+  const p = r + s.pad;
+  const hit = (t, k) => { if (t >= -0.001 && t < d) { d = Math.max(0, t); axis = k; } };
+  if (u > 0) hit((s.w - p - x) / u, 1); else if (u < 0) hit((p - x) / u, 1);
+  if (v > 0) hit((s.h - p - y) / v, 2); else if (v < 0) hit((p - y) / v, 2);
+  const iu = Math.abs(u) > 1e-9 ? 1 / u : Infinity;
+  const iv = Math.abs(v) > 1e-9 ? 1 / v : Infinity;
+  for (let i = 0; i < s.boxes.length; i++) {
+    const b = s.boxes[i];
+    const l = b.x1 - p - x, rr = b.x2 + p - x, t = b.y1 - p - y, f = b.y2 + p - y;
+    if ((l > 0 && u <= 0) || (rr < 0 && u >= 0) || (t > 0 && v <= 0) || (f < 0 && v >= 0)) continue;
+    const ax = iu === Infinity ? -Infinity : (u > 0 ? l : rr) * iu;
+    const ay = iv === Infinity ? -Infinity : (v > 0 ? t : f) * iv;
+    const enter = Math.max(ax, ay);
+    if (enter < 0 || enter >= d) continue;
+    if ((iu !== Infinity && enter > (u > 0 ? rr : l) * iu) || (iv !== Infinity && enter > (v > 0 ? f : t) * iv)) continue;
+    d = enter;
+    axis = b.vert ? 1 : 2;
+    wall = b;
   }
-  return n;
+  return [d, axis, wall];
 }
 
-// 圆是否碰墙（只查附近格子）。
-function hitWalls(sc, x, y, r) {
-  const lim = (r + WALL_HALF) * (r + WALL_HALF);
-  const n = nearBoxesSeg(sc, x - r, y - r, x + r, y + r);
-  const boxes = sc.boxes;
-  for (let i = 0; i < n; i++) {
-    const b = boxes[sc.buf[i]];
-    const ax = b.x1 + PAD;
-    const ay = b.y1 + PAD;
-    const cx = b.x2 - PAD;
-    const cy = b.y2 - PAD;
-    if (ptSeg2(x, y, ax, ay, cx, cy) < lim) return true;
-  }
-  return false;
-}
-
-// 两点之间视线是否被墙挡住。
-function losClear(sc, x1, y1, x2, y2, margin) {
-  const d = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.max(2, Math.ceil(d / 12));
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    if (hitWalls(sc, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, margin)) return false;
+// 圆是否不碰任何扩张墙盒与边界。
+function fits(s, x, y, r) {
+  if (x < r || x > s.w - r || y < r || y > s.h - r) return false;
+  const p = r + s.pad;
+  for (let i = 0; i < s.boxes.length; i++) {
+    const b = s.boxes[i];
+    const dx = Math.max(0, b.x1 - x, x - b.x2);
+    const dy = Math.max(0, b.y1 - y, y - b.y2);
+    if (dx * dx + dy * dy < p * p) return false;
   }
   return true;
 }
 
-// 射线与单个碰撞盒求交，返回进入距离（无命中为 Infinity）。
-function slabT(b, px, py, dx, dy) {
-  let tmin = -Infinity;
-  let tmax = Infinity;
-  if (dx > -1e-9 && dx < 1e-9) {
-    if (px < b.x1 || px > b.x2) return Infinity;
-  } else {
-    let t1 = (b.x1 - px) / dx;
-    let t2 = (b.x2 - px) / dx;
-    if (t1 > t2) { const s = t1; t1 = t2; t2 = s; }
-    if (t1 > tmin) tmin = t1;
-    if (t2 < tmax) tmax = t2;
-  }
-  if (dy > -1e-9 && dy < 1e-9) {
-    if (py < b.y1 || py > b.y2) return Infinity;
-  } else {
-    let t1 = (b.y1 - py) / dy;
-    let t2 = (b.y2 - py) / dy;
-    if (t1 > t2) { const s = t1; t1 = t2; t2 = s; }
-    if (t1 > tmin) tmin = t1;
-    if (t2 < tmax) tmax = t2;
-  }
-  if (tmax < 0 || tmin > tmax) return Infinity;
-  return tmin > 0 ? tmin : 0;
-}
-
-// 解析式弹道：按 speed×DT 采样、逐面墙反射，返回采样点与到达时刻。
-function tracePath(sc, x, y, aDeg, maxT, maxBounce, speed) {
-  const r = aDeg * R;
-  let dx = Math.cos(r);
-  let dy = Math.sin(r);
-  let px = x;
-  let py = y;
-  let bounces = 0;
-  let t = 0;
-  const spd = speed > 0 ? speed : BS;
-  const seg = Math.max(1.5, spd * DT);
-  const xs = [];
-  const ys = [];
-  const ts = [];
-  const bs = [];
-  for (let guard = 0; guard < 24 && t < maxT; guard++) {
-    const remain = spd * (maxT - t);
-    const n = nearBoxesSeg(sc, px, py, px + dx * remain, py + dy * remain);
-    let best = remain;
-    for (let i = 0; i < n; i++) {
-      const ht = slabT(sc.boxes[sc.buf[i]], px, py, dx, dy);
-      if (ht > 1e-6 && ht < best) best = ht;
-    }
-    const segs = Math.max(1, Math.ceil(best / seg));
-    for (let k = 1; k <= segs; k++) {
-      const d = (k * best) / segs;
-      xs.push(px + dx * d);
-      ys.push(py + dy * d);
-      ts.push(t + d / spd);
-      bs.push(bounces);
-    }
-    if (best >= remain) break;
-    px += dx * best;
-    py += dy * best;
-    t += best / spd;
-    let flipX = false;
-    let flipY = false;
-    const m = nearBoxesSeg(sc, px - 2 * PAD, py - 2 * PAD, px + 2 * PAD, py + 2 * PAD);
-    for (let i = 0; i < m; i++) {
-      const b = sc.boxes[sc.buf[i]];
-      if (slabT(b, px, py, dx, dy) < 0.05) {
-        if (b.axis === 1) flipX = true;
-        else flipY = true;
-      }
-    }
-    if (!flipX && !flipY) break;
-    if (flipX) dx = -dx;
-    if (flipY) dy = -dy;
-    bounces += 1;
-    if (bounces > maxBounce) break;
-    px += dx * 0.3;
-    py += dy * 0.3;
-  }
-  return { xs: xs, ys: ys, ts: ts, bs: bs, n: xs.length };
-}
-
-// 射线-圆求交：返回命中距离，未命中返回 -1。
-function rayCircle(mx, my, ux, uy, cx, cy, rad) {
-  const dx = cx - mx;
-  const dy = cy - my;
-  const tca = dx * ux + dy * uy;
-  if (tca < 0) return -1;
-  const d2 = dx * dx + dy * dy - tca * tca;
-  const r2 = rad * rad;
-  if (d2 > r2) return -1;
-  const thi = tca + Math.sqrt(r2 - d2);
-  return thi > 0 ? thi : -1;
-}
-
-// ---------- 主决策 ----------
-
-function decide(obs, state) {
-  state = state || {};
-  try {
-    return think(obs, state);
-  } catch (e) {
-    return idle();
-  }
-}
-
-function think(obs, state) {
-  const out = idle();
-  if (!obs || obs.phase !== 'playing') return out;
-
-  const tanks = obs.tanks || [];
-  let me = null;
-  for (let i = 0; i < tanks.length; i++) {
-    if (tanks[i].me || tanks[i].id === obs.me) { me = tanks[i]; break; }
-  }
-  if (!me || !me.alive) return out;
-
-  // 每回合重建场景缓存
-  if (!state.sc || state.round !== obs.round) {
-    const src = obs.walls || [];
-    const walls = [];
-    for (let i = 0; i < src.length; i++) {
-      const w = src[i];
-      walls.push([Math.min(w[0], w[2]), Math.min(w[1], w[3]), Math.max(w[0], w[2]), Math.max(w[1], w[3])]);
-    }
-    const arena = obs.arena || { width: 1280, height: 800 };
-    state.round = obs.round;
-    state.sc = buildScene(walls, arena.width, arena.height);
-    state.t = 0;
-    state.quiet = 0;
-    state.flankUntil = -1;
-    state.trk = {};
-    state.stuck = 0;
-    state.unstuckUntil = -1;
-    state.unstuckDir = 1;
-    state.targetId = null;
-    state.px = me.x;
-    state.py = me.y;
-    state.lastThrottle = 0;
-    state.lastFireT = -1;
-    state.orbitSide = 1;
-  }
-  const sc = state.sc;
-  state.t += DT;
-
-  const enemies = [];
-  for (let i = 0; i < tanks.length; i++) {
-    const t = tanks[i];
-    if (t && !t.me && t.id !== obs.me && t.alive) enemies.push(t);
-  }
-  if (enemies.length === 0) return out;
-
-  // ---- 目标选择：最近且视线可达的敌人，带少量粘滞 ----
-  let target = null;
-  let bestScore = Infinity;
-  for (let i = 0; i < enemies.length; i++) {
-    const e = enemies[i];
-    const d = Math.hypot(e.x - me.x, e.y - me.y);
-    const los = losClear(sc, me.x, me.y, e.x, e.y, 6);
-    let s = d + (los ? 0 : 420);
-    if (e.id === state.targetId) s -= 15;
-    if (s < bestScore) { bestScore = s; target = e; }
-  }
-  state.targetId = target.id;
-
-  // ---- 敌车速度：0.3s 平均位移，抖动目标自然归零；稳定直行才加提前量 ----
-  const vel = {};
-  for (let i = 0; i < enemies.length; i++) vel[enemies[i].id] = enemyVel(enemies[i], state);
-  const tv = vel[target.id];
-  const dRaw = Math.hypot(target.x - me.x, target.y - me.y);
-  const tFly = dRaw / BS;
-  const aimX = target.x + (tv.active ? tv.vx * tFly : 0);
-  const aimY = target.y + (tv.active ? tv.vy * tFly : 0);
-  const aimB = Math.atan2(aimY - me.y, aimX - me.x) / R;
-
-  // ---- 卡死检测：油门在动但位置几乎不变 ----
-  const moved = Math.hypot(me.x - state.px, me.y - state.py);
-  if (state.lastThrottle !== 0 && moved < 0.4) state.stuck += DT;
-  else state.stuck = Math.max(0, state.stuck - DT * 3);
-  state.px = me.x;
-  state.py = me.y;
-  if (state.stuck > 0.6) {
-    state.stuck = 0;
-    state.unstuckUntil = state.t + 0.55;
-    state.unstuckDir = -state.unstuckDir;
-  }
-
-  // ---- 来弹威胁推演（含己方反弹中的子弹）----
-  let danger = false;
-  let threats = null;
-  const bullets = obs.bullets || [];
-  const threatTicks = Math.ceil(THREAT_T / DT);
-  for (let i = 0; i < bullets.length; i++) {
-    const b = bullets[i];
-    // 自己刚打出、0 次反弹的子弹不可能击中自己
-    if (b.owner === obs.me && b.bounces_left >= MAX_BOUNCE) continue;
-    const spd = Math.hypot(b.vx, b.vy) || BS;
-    const tr = tracePath(sc, b.x, b.y, Math.atan2(b.vy, b.vx) / R, THREAT_T, b.bounces_left, spd);
-    let minD2 = Infinity;
-    const n = Math.min(tr.n, threatTicks);
-    for (let k = 0; k < n; k++) {
-      const dx = tr.xs[k] - me.x;
-      const dy = tr.ys[k] - me.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < minD2) minD2 = d2;
-    }
-    if (minD2 < THREAT_R2) {
-      danger = true;
-      if (!threats) threats = [];
-      if (threats.length < 4) { tr.n = n; threats.push(tr); }
-    }
-  }
-
-  // ---- 选动作：有威胁躲弹，否则战术机动 ----
-  const plan = danger && threats
-    ? dodgePlan(me, sc, threats, aimB)
-    : tacticalPlan(me, target, aimB, state, sc);
-
-  out.left = plan.turn < 0;
-  out.right = plan.turn > 0;
-  out.up = plan.throttle > 0;
-  out.down = plan.throttle < 0;
-  state.lastThrottle = plan.throttle;
-
-  // ---- 开火：用本 tick 结束时的位姿复核，任何分支都复核 ----
-  if (me.canFire) {
-    const pose = predictPose(me, plan.turn, plan.throttle, sc);
-    if (shotHitsEnemy(pose, enemies, vel, sc)) {
-      out.fire = true;
-      state.lastFireT = state.t;
-    }
-  }
-
-  // ---- 对峙计时：近距有射线、冷却就绪却打不出去 ----
-  const losNow = losClear(sc, me.x, me.y, target.x, target.y, 6);
-  if (out.fire) state.quiet = 0;
-  else if (losNow && dRaw <= 200 && me.canFire) state.quiet += DT;
-  else state.quiet = 0;
-  if (state.quiet > 2.0) {
-    state.quiet = 0;
-    state.flankUntil = state.t + 2.5;
-  }
-
-  return out;
-}
-
-// 敌车速度记录：0.3s 窗口平均位移。
-function enemyVel(e, state) {
-  const trk = state.trk || (state.trk = {});
-  const rec = trk[e.id];
-  if (!rec) {
-    trk[e.id] = { t0: state.t, x0: e.x, y0: e.y, vx: 0, vy: 0 };
-    return { vx: 0, vy: 0, active: false };
-  }
-  const dt = state.t - rec.t0;
-  if (dt >= 0.3) {
-    rec.vx = (e.x - rec.x0) / dt;
-    rec.vy = (e.y - rec.y0) / dt;
-    rec.t0 = state.t;
-    rec.x0 = e.x;
-    rec.y0 = e.y;
-  }
-  const sp = Math.hypot(rec.vx, rec.vy);
-  return { vx: rec.vx, vy: rec.vy, active: sp > 60 };
-}
-
-// 本 tick 结束时的位姿：先转向、再沿新朝向移动，顺序与引擎一致。
-function predictPose(me, turn, throttle, sc) {
-  const a = wrap360(me.angle + turn * TURN_STEP);
-  const ar = a * R;
-  let x = me.x;
-  let y = me.y;
-  if (throttle !== 0) {
-    const dx = Math.cos(ar) * MOVE_STEP * throttle;
-    const dy = Math.sin(ar) * MOVE_STEP * throttle;
-    if (!hitWalls(sc, x + dx, y, TANK_R)) x += dx;
-    if (!hitWalls(sc, x, y + dy, TANK_R)) y += dy;
-  }
-  return { x: x, y: y, a: a };
-}
-
-// 开火判定：炮口不碰墙、反弹不回自己、弹道能命中任一敌车。
-function shotHitsEnemy(pose, enemies, vel, sc) {
-  const ar = pose.a * R;
-  const ux = Math.cos(ar);
-  const uy = Math.sin(ar);
-  const mx = pose.x + ux * MUZZLE;
-  const my = pose.y + uy * MUZZLE;
-  if (hitWalls(sc, mx, my, BR)) return false;
-
-  // 自伤：只检查反弹后的弹道段是否回到自己车身附近
-  const tr = tracePath(sc, mx, my, pose.a, 0.9, MAX_BOUNCE, BS);
-  for (let i = 0; i < tr.n; i++) {
-    if (tr.bs[i] >= 1) {
-      const dx = tr.xs[i] - pose.x;
-      const dy = tr.ys[i] - pose.y;
-      if (dx * dx + dy * dy < SELF_R2) return false;
-    }
-  }
-
-  // 直射：解析射线-圆求交，检查中心与车头/车尾可达端点
-  for (let ei = 0; ei < enemies.length; ei++) {
-    const e = enemies[ei];
-    const v = vel[e.id];
-    const vx = v && v.active ? v.vx : 0;
-    const vy = v && v.active ? v.vy : 0;
-    const dE = Math.hypot(e.x - mx, e.y - my);
-    const tE = Math.max(0, (dE - MUZZLE) / BS);
-    const ex = Math.cos(e.angle * R);
-    const ey = Math.sin(e.angle * R);
-    const reach = 110 * tE;
-    const pts = [
-      [e.x + vx * tE, e.y + vy * tE],
-      [e.x + ex * reach, e.y + ey * reach],
-      [e.x - ex * reach, e.y - ey * reach],
-    ];
-    for (let p = 0; p < pts.length; p++) {
-      const px = pts[p][0];
-      const py = pts[p][1];
-      if (!losClear(sc, mx, my, px, py, BR)) continue;
-      const hit = rayCircle(mx, my, ux, uy, px, py, HIT_R);
-      if (hit > 0 && hit <= 640) return true;
-    }
-  }
-
-  // 反弹命中采样：弹道经反射后扫过敌车当前/预测位置
-  for (let ei = 0; ei < enemies.length; ei++) {
-    const e = enemies[ei];
-    const v = vel[e.id];
-    const vx = v && v.active ? v.vx : 0;
-    const vy = v && v.active ? v.vy : 0;
-    for (let i = 0; i < tr.n; i++) {
-      const tt = tr.ts[i];
-      const dx = tr.xs[i] - (e.x + vx * tt);
-      const dy = tr.ys[i] - (e.y + vy * tt);
-      if (dx * dx + dy * dy < HIT_R2) return true;
-    }
+// 模拟自己这颗子弹（含反弹）1.1s 内是否会回到自己车身附近；0 次反弹不伤己。
+function selfBounceHit(s, mx, my, u, v, px, py) {
+  let x = mx, y = my, uu = u, vv = v, t = 0, bounces = 0;
+  const h = 1.1, rr = s.r + s.br + 3;
+  let guard = 0;
+  while (t < h && guard++ < 12) {
+    const hit = cast(s, x, y, uu, vv, (h - t) * s.bs, s.br);
+    const d = hit[0], axis = hit[1], dt = d / s.bs;
+    if (bounces >= 1 && miss2(x - px, y - py, uu * s.bs, vv * s.bs, dt) < rr * rr) return true;
+    if (!axis) break;
+    x += uu * d;
+    y += vv * d;
+    t += dt;
+    bounces++;
+    if (bounces > s.bounces) break;
+    if (axis === 1) uu = -uu; else vv = -vv;
+    x += uu * 0.05;
+    y += vv * 0.05;
   }
   return false;
 }
 
-function navPoint(me, gx, gy) {
-  let wp = null;
-  try {
-    wp = nextWaypoint(gx, gy, 3);
-  } catch (e) {
-    wp = null;
-  }
-  if (wp && wp.length === 2 && isFinite(wp[0]) && isFinite(wp[1])) {
-    return { x: wp[0], y: wp[1] };
-  }
-  return { x: gx, y: gy };
+// 相对速度下一段 dt 内的最近距离平方。
+function miss2(dx, dy, vx, vy, dt) {
+  const vv = vx * vx + vy * vy;
+  const t = vv > 1e-8 ? clamp(-(dx * vx + dy * vy) / vv, 0, dt) : 0;
+  dx += vx * t;
+  dy += vy * t;
+  return dx * dx + dy * dy;
 }
 
-// 无威胁时的动作：脱困 > 绕后 > 寻路 > 对准控距。
-function tacticalPlan(me, target, aimB, state, sc) {
-  if (state.t < state.unstuckUntil) {
-    return { turn: state.unstuckDir, throttle: -1 };
-  }
-
-  if (state.t < state.flankUntil) {
-    // 绕到敌车车尾轴线上
-    const hx = Math.cos(target.angle * R);
-    const hy = Math.sin(target.angle * R);
-    const pt = navPoint(me, target.x - hx * 75, target.y - hy * 75);
-    const e2 = adiff(me.angle, Math.atan2(pt.y - me.y, pt.x - me.x) / R);
-    return {
-      turn: e2 > 1.2 ? 1 : e2 < -1.2 ? -1 : 0,
-      throttle: Math.abs(e2) < 55 ? 1 : 0,
-    };
-  }
-
-  const los = losClear(sc, me.x, me.y, target.x, target.y, 6);
-  const dB = Math.hypot(target.x - me.x, target.y - me.y);
-  const err = adiff(me.angle, aimB);
-
-  if (!los) {
-    const pt = navPoint(me, target.x, target.y);
-    const e2 = adiff(me.angle, Math.atan2(pt.y - me.y, pt.x - me.x) / R);
-    return {
-      turn: e2 > 1.2 ? 1 : e2 < -1.2 ? -1 : 0,
-      throttle: Math.abs(e2) < 55 ? 1 : 0,
-    };
-  }
-
-  const turn = err > 0.9 ? 1 : err < -0.9 ? -1 : 0;
-  let throttle;
-  if (Math.abs(err) > 12) {
-    // 大偏差：原地转，远距离才边走边转
-    throttle = dB > 340 ? 1 : 0;
-  } else if (dB > 210) {
-    throttle = 1;
-  } else if (dB < 100) {
-    throttle = -1;
-  } else {
-    // 中距离：沿切线方向小幅环绕，避免站成静态靶子
-    throttle = 0;
-    const side = state.orbitSide;
-    const orbitA = aimB + side * 40;
-    const eOrbit = adiff(me.angle, orbitA);
-    if (Math.abs(eOrbit) < 30) throttle = 1;
-    // 贴墙时换边
-    const px = me.x + Math.cos(me.angle * R) * 30;
-    const py = me.y + Math.sin(me.angle * R) * 30;
-    if (hitWalls(sc, px, py, TANK_R + 2)) state.orbitSide = -side;
-  }
-  if (throttle === 1) {
-    const px = me.x + Math.cos(me.angle * R) * 30;
-    const py = me.y + Math.sin(me.angle * R) * 30;
-    if (hitWalls(sc, px, py, TANK_R + 2)) throttle = 0;
-  }
-  return { turn: turn, throttle: throttle };
+function clearPath(s, x, y, gx, gy, r) {
+  const dx = gx - x, dy = gy - y;
+  const d = Math.hypot(dx, dy);
+  return d < 1 || !cast(s, x, y, dx / d, dy / d, d, r)[1];
 }
 
-// 有来弹时：9 组动作里选安全且仍尽量对准敌车的。
-function dodgePlan(me, sc, threats, aimB) {
-  let best = { turn: 0, throttle: 0 };
-  let bestScore = -Infinity;
-  for (let ti = -1; ti <= 1; ti++) {
-    for (let th = -1; th <= 1; th++) {
-      const sim = simMove(me, ti, th, sc, 40);
-      let minD2 = Infinity;
-      for (let k = 0; k < threats.length; k++) {
-        const tr = threats[k];
-        const n = Math.min(tr.n, 40);
-        for (let t = 0; t < n; t++) {
-          const dx = sim.xs[t] - tr.xs[t];
-          const dy = sim.ys[t] - tr.ys[t];
-          const d2 = dx * dx + dy * dy;
-          if (d2 < minD2) minD2 = d2;
-        }
-      }
-      const align = Math.abs(adiff(sim.angle0, aimB));
-      let score;
-      if (minD2 >= SAFE_R2) {
-        score = 1000 - align * 3 + Math.min(minD2, 2500) * 0.004;
-      } else {
-        score = -500 + minD2 * 0.01;
-      }
-      if (score > bestScore) {
-        bestScore = score;
-        best = { turn: ti, throttle: th };
+// 敌车速度：帧间位移 EMA；急停/换向先收回瞄点，持续同向才逐渐领射。
+function trackEnemy(s, q) {
+  let v = s.track[q.id];
+  if (!v) { v = { x: q.x, y: q.y, vx: 0, vy: 0, run: 0 }; s.track[q.id] = v; }
+  const ivx = v.x == null ? q.speed * Math.cos(q.angle * R) : clamp(60 * (q.x - v.x), -s.speed, s.speed);
+  const ivy = v.y == null ? q.speed * Math.sin(q.angle * R) : clamp(60 * (q.y - v.y), -s.speed, s.speed);
+  v.x = q.x;
+  v.y = q.y;
+  v.raw = q;
+  if (v.vx * ivx + v.vy * ivy <= 0) { v.vx *= 0.25; v.vy *= 0.25; }
+  v.run++;
+  v.vx += 0.16 * (ivx - v.vx);
+  v.vy += 0.16 * (ivy - v.vy);
+  return v;
+}
+
+// 挡射线墙的端点外侧探出点。
+function flankGoal(s, m, e, wall) {
+  if (!wall) return null;
+  const vert = wall.vert;
+  const side = vert ? (m.x - wall.x1 >= 0 ? 1 : -1) : (m.y - wall.y1 >= 0 ? 1 : -1);
+  let best = Infinity;
+  let goal = null;
+  for (const end of [-1, 1]) {
+    for (const gap of [35, 92]) {
+      for (const face of [side, -side]) {
+        const along = vert ? (end < 0 ? wall.y1 : wall.y2) + end * gap : (end < 0 ? wall.x1 : wall.x2) + end * gap;
+        const across = vert ? wall.x1 : wall.y1;
+        const x = vert ? across + face * 28 : along;
+        const y = vert ? along : across + face * 28;
+        if (!fits(s, x, y, s.r + 2)) continue;
+        const walk = Math.hypot(x - m.x, y - m.y);
+        if (walk < 10) continue;
+        const visible = clearPath(s, x, y, e.x, e.y, s.br);
+        const pathOk = clearPath(s, m.x, m.y, x, y, s.r + 1);
+        const retry = s.avoid && Math.hypot(s.avoid[0] - x, s.avoid[1] - y) < 65 ? 270 : 0;
+        const cost = walk + 0.55 * Math.hypot(e.x - x, e.y - y) + (visible ? 0 : 150) + (pathOk ? 0 : 180) + retry;
+        if (cost < best) { best = cost; goal = [x, y]; }
       }
     }
+  }
+  return goal;
+}
+
+// 来弹威胁段：含反弹；己方 0 次反弹弹不伤自己。
+function collectThreats(o, s, m, e) {
+  const seg = [];
+  const h = 1.5;
+  const bullets = o.bullets || [];
+  for (let bi = 0; bi < bullets.length; bi++) {
+    const b = bullets[bi];
+    const dx = b.x - m.x, dy = b.y - m.y;
+    if (dx * dx + dy * dy > ((s.bs + s.speed) * h + 28) ** 2) continue;
+    const isMine = b.owner === m.id;
+    let u = b.vx / s.bs, v = b.vy / s.bs;
+    let x = b.x, y = b.y, t = 0;
+    let bounces = s.bounces - (b.bounces_left === undefined ? s.bounces : b.bounces_left);
+    let guard = 0;
+    while (t < h && guard++ < 14) {
+      const hit = cast(s, x, y, u, v, (h - t) * s.bs, s.br);
+      const d = hit[0], axis = hit[1];
+      const dt = d / s.bs;
+      if (!isMine || bounces >= 1) {
+        const reach = s.speed * (t + dt) + 39;
+        if (miss2(x - m.x, y - m.y, u * s.bs, v * s.bs, dt) < reach * reach) {
+          seg.push([x, y, u * s.bs, v * s.bs, t, t + dt, 1]);
+        }
+      }
+      if (!axis) break;
+      x += u * d;
+      y += v * d;
+      t += dt;
+      bounces++;
+      if (bounces > s.bounces) break;
+      if (axis === 1) u = -u; else v = -v;
+      x += u * 0.05;
+      y += v * 0.05;
+    }
+  }
+  // 软威胁：敌车炮口已对准我且装填就绪。
+  if (e.raw.canFire && (!m.canFire || e.raw.distance > 200) && e.raw.distance < 415) {
+    const a = e.raw.angle * R;
+    const u = Math.cos(a), v = Math.sin(a);
+    const x = e.x + s.nose * u, y = e.y + s.nose * v;
+    if (miss2(x - m.x, y - m.y, u * s.bs, v * s.bs, 1.25) < 40 * 40) {
+      const d = cast(s, x, y, u, v, s.bs * 1.25, s.br)[0];
+      seg.push([x, y, u * s.bs, v * s.bs, 0, d / s.bs, 0.34]);
+    }
+  }
+  return seg;
+}
+
+// 7 组动作里选躲弹代价最低的；贴脸对射且无紧急来弹时保持当前动作。
+function planDodge(s, m, seg, drive, steer, commit) {
+  if (!seg.length) return [drive, steer];
+  const cost = (move, turn, steps) => {
+    let x = m.x, y = m.y, a = m.angle, worst = 0, sum = 0;
+    for (let i = 0; i < 15; i++) {
+      const t = i / 10, ox = x, oy = y;
+      if (i < steps) a += turn * s.step * 6;
+      if (move !== 0) {
+        const u = move * s.speed * 0.1 * Math.cos(a * R);
+        const v = move * s.speed * 0.1 * Math.sin(a * R);
+        if (fits(s, x + u, y + v, s.r)) { x += u; y += v; }
+        else { if (fits(s, x + u, y, s.r)) x += u; if (fits(s, x, y + v, s.r)) y += v; }
+      }
+      const vx = (x - ox) * 10, vy = (y - oy) * 10;
+      for (let k = 0; k < seg.length; k++) {
+        const z = seg[k];
+        const lo = Math.max(t, z[4]), hi = Math.min(t + 0.1, z[5]);
+        if (lo >= hi) continue;
+        const ddx = z[0] + z[2] * (lo - z[4]) - ox - vx * (lo - t);
+        const ddy = z[1] + z[3] * (lo - z[4]) - oy - vy * (lo - t);
+        const d2 = miss2(ddx, ddy, z[2] - vx, z[3] - vy, hi - lo);
+        if (d2 >= 36 * 36) continue;
+        const gap = Math.sqrt(d2);
+        const p = z[6] * (Math.max(0, 36 - gap) * 1.4 + Math.max(0, 22 - gap) * 7 + (gap < 18 ? 95 : 0)) / (0.45 + lo);
+        worst = Math.max(worst, p);
+        sum += p;
+      }
+    }
+    return worst + sum * 0.07;
+  };
+  if (commit) {
+    let urgent = false;
+    for (let k = 0; k < seg.length; k++) {
+      const z = seg[k];
+      if (z[4] < 0.26 && miss2(z[0] - m.x, z[1] - m.y, z[2], z[3], Math.min(0.26, z[5])) < (s.r + s.br + 3) ** 2) { urgent = true; break; }
+    }
+    if (!urgent) return [drive, steer];
+  }
+  let best = cost(drive, steer, 2);
+  let out = [drive, steer];
+  if (best < 2) return out;
+  for (const mv of [1, -1, 0]) {
+    for (const k of [0, -1, 1]) {
+      if (mv === 0 && k !== 0) continue;
+      const p = cost(mv, k, 4) + (mv !== drive ? 2 : 0) + (k !== steer ? 1 : 0) + (mv !== s.prevDrive ? 1 : 0);
+      if (p < best) { best = p; out = [mv, k]; }
+    }
+  }
+  return out;
+}
+
+// 直射：圆-射线求交，检查中心/提前点/前后可达端点。
+function directShot(s, e, x, y, u, v, reach, needAll) {
+  const intersects = (dx, dy, vx, vy) => {
+    const vv = vx * vx + vy * vy, dot = dx * vx + dy * vy;
+    const off = dx * vy - dy * vx;
+    const disc = (s.r + s.br) ** 2 * vv - off * off;
+    if (disc <= 0) return false;
+    const chord = Math.sqrt(disc);
+    return dot + chord >= 0 && Math.max(0, (dot - chord) / vv) * s.bs < reach;
+  };
+  const dx = e.x - x, dy = e.y - y;
+  const bx = u * s.bs, by = v * s.bs;
+  const center = intersects(dx, dy, bx, by);
+  const track = intersects(dx, dy, bx - e.vx, by - e.vy);
+  if (!needAll && (track || (center && e.raw.distance <= 200))) return true;
+  const ax = s.speed * Math.cos(e.raw.angle * R), ay = s.speed * Math.sin(e.raw.angle * R);
+  const forward = intersects(dx, dy, bx - ax, by - ay);
+  const reverse = intersects(dx, dy, bx + ax, by + ay);
+  return needAll ? center && track && forward && reverse : Number(center) + Number(forward) + Number(reverse) >= 2;
+}
+
+// 顺路折射打分：弹道反弹后扫过敌车预测位置才算数；弹回自己则拒射。
+function bounceShot(s, m, e, a, x, y) {
+  let u = Math.cos(a * R), v = Math.sin(a * R);
+  const mx = x + s.nose * u, my = y + s.nose * v;
+  if (!fits(s, mx, my, s.br)) return -100;
+  let best = -100;
+  let t = 0, bounces = 0, px = mx, py = my;
+  while (bounces <= 2 && t < 2.65) {
+    const hit = cast(s, px, py, u, v, (2.65 - t) * s.bs, s.br);
+    const d = hit[0], axis = hit[1];
+    const dt = d / s.bs;
+    if (bounces >= 1 && t < 0.85 && miss2(px - x, py - y, u * s.bs, v * s.bs, dt) < 23 * 23) return -100;
+    const dx = px - e.x - e.vx * t, dy = py - e.y - e.vy * t;
+    const mv = miss2(dx, dy, u * s.bs - e.vx, v * s.bs - e.vy, dt);
+    const still = miss2(px - e.x, py - e.y, u * s.bs, v * s.bs, dt);
+    const err = Math.min(Math.sqrt(mv), Math.sqrt(still) + (Math.abs(e.vx) + Math.abs(e.vy) > 35 ? 9 : 1));
+    if (err < 16.8) { best = 90 - err * 1.65 - t * 12 - 6 * bounces; break; }
+    if (!axis) break;
+    px += u * d;
+    py += v * d;
+    t += dt;
+    bounces++;
+    if (axis === 1) u = -u; else v = -v;
+    px += u * 0.05;
+    py += v * 0.05;
   }
   return best;
 }
 
-// 推演一组动作：前 14 tick 保持转向，之后沿当前朝向直行。
-function simMove(me, turn, throttle, sc, ticks) {
-  let a = me.angle;
-  let x = me.x;
-  let y = me.y;
-  let angle0 = 0;
-  const xs = [];
-  const ys = [];
-  for (let t = 0; t < ticks; t++) {
-    const td = t < 14 ? turn : 0;
-    a = wrap360(a + td * TURN_STEP);
-    if (t === 0) angle0 = a;
-    if (throttle !== 0) {
-      const ar = a * R;
-      const dx = Math.cos(ar) * MOVE_STEP * throttle;
-      const dy = Math.sin(ar) * MOVE_STEP * throttle;
-      if (!hitWalls(sc, x + dx, y, TANK_R)) x += dx;
-      if (!hitWalls(sc, x, y + dy, TANK_R)) y += dy;
-    }
-    xs.push(x);
-    ys.push(y);
+function navPoint(s, gx, gy) {
+  let wp = null;
+  try { wp = nextWaypoint(gx, gy, 2); } catch (e) { wp = null; }
+  if (wp && wp.length === 2 && isFinite(wp[0]) && isFinite(wp[1])) return [wp[0], wp[1]];
+  return [gx, gy];
+}
+
+function decide(o, s) {
+  s = s || {};
+  try { return think(o, s); } catch (e) { return stop(); }
+}
+
+function think(o, s) {
+  if (!o || o.phase !== 'playing') return stop();
+  const tanks = o.tanks || [];
+  let m = null;
+  for (let i = 0; i < tanks.length; i++) {
+    if (tanks[i].me || tanks[i].id === o.me) { m = tanks[i]; break; }
   }
-  return { xs: xs, ys: ys, angle0: angle0 };
+  if (!m || !m.alive) return stop();
+  if (!s.boxes) setup(o, s);
+  s.tick++;
+
+  // ---- 目标选择：距离为主，视线可达与粘滞加权 ----
+  let e = null;
+  let priority = Infinity;
+  for (let i = 0; i < tanks.length; i++) {
+    const q = tanks[i];
+    if (q.id === m.id || !q.alive) continue;
+    const v = trackEnemy(s, q);
+    const los = clearPath(s, m.x, m.y, q.x, q.y, s.br);
+    const p = q.distance - (q.id === s.target ? 60 : 0) - (los ? 120 : 0);
+    if (p < priority) { e = v; priority = p; }
+  }
+  if (!e) return stop();
+  const changed = e.raw.id !== s.target;
+  if (changed) {
+    s.target = e.raw.id;
+    s.flank = null;
+    s.wp = null;
+    s.avoid = null;
+    s.quiet = 0;
+    s.relocate = null;
+  }
+
+  const dx = e.x - m.x, dy = e.y - m.y;
+  const d = Math.max(0.01, Math.hypot(dx, dy));
+  const wallHit = cast(s, m.x, m.y, dx / d, dy / d, d, s.br);
+  const los = !wallHit[1];
+  const brawl = los && d < 320;
+  let a;
+  let drive = 1;
+
+  if (los) {
+    s.flank = null;
+    s.wp = null;
+    s.avoid = null;
+    // 迭代一次飞行时间求领射点；起步/换向未稳定时收回提前量。
+    let t = Math.max(0, (d - s.nose) / s.bs);
+    for (let i = 0; i < 3; i++) t = Math.max(0, (Math.hypot(dx + e.vx * t, dy + e.vy * t) - s.nose) / s.bs);
+    t *= Math.min(1, e.run / 16) * clamp(((d - s.nose) * s.speed / s.bs - (s.r + s.br)) / (2 * s.r), 0, 1);
+    if (!clearPath(s, e.x, e.y, e.x + e.vx * t, e.y + e.vy * t, s.r)) t = 0;
+    a = Math.atan2(dy + e.vy * t, dx + e.vx * t) / R;
+
+    if (brawl) {
+      // 贴脸对射：车头咬住目标，前后变速破坏预判。
+      s.quiet = 0;
+      s.relocate = null;
+      if (d < 88) s.band = 0; else if (d > 152) s.band = 1; else if (s.band == null) s.band = 1;
+      if (!m.canFire) drive = -1;
+      else if (!e.raw.canFire) drive = 1;
+      else drive = s.band ? 1 : -1;
+      const nx = m.x + drive * s.speed / 60 * Math.cos(m.angle * R);
+      const ny = m.y + drive * s.speed / 60 * Math.sin(m.angle * R);
+      if (drive && !fits(s, nx, ny, s.r)) drive = drive > 0 ? 0 : -1;
+    } else {
+      // 装填前半段斜切，不沿刚发出的弹道追；后半段留回正时间。
+      const reload = s.fired == null ? 99 : s.tick - s.fired;
+      if (!m.canFire && reload < 14 && d > 120) {
+        const side = Math.sin(e.raw.angle * R) * (dx) - Math.cos(e.raw.angle * R) * (dy) >= 0 ? 1 : -1;
+        if (s.tick - s.fired <= 2 || !s.cut) s.cut = side;
+        const cut = a + s.cut * 29;
+        const cu = Math.cos(cut * R), cv = Math.sin(cut * R);
+        if (clearPath(s, m.x, m.y, m.x + cu * 42, m.y + cv * 42, s.r)) a = cut;
+      }
+      // 对峙换位：锁定敌车前后轴侧面一点，期间不再来回切瞄。
+      s.quiet = d <= 200 ? s.quiet + 1 : 0;
+      const quietLimit = o.time_left < 10 ? 78 : 126;
+      if (s.quiet > quietLimit && !s.relocate) {
+        const ex = Math.cos(e.raw.angle * R), ey = Math.sin(e.raw.angle * R);
+        const gap = 4 * s.r;
+        for (const sign of [-1, 1]) {
+          const gx = e.x + sign * gap * ex, gy = e.y + sign * gap * ey;
+          if (fits(s, gx, gy, s.r) && clearPath(s, m.x, m.y, gx, gy, s.r)) {
+            s.relocate = [gx, gy, s.tick + 45];
+            break;
+          }
+        }
+        s.quiet = 0;
+      }
+      if (s.relocate) {
+        const gx = s.relocate[0], gy = s.relocate[1], until = s.relocate[2];
+        if (s.tick >= until || Math.hypot(m.x - gx, m.y - gy) < s.r) s.relocate = null;
+        else a = Math.atan2(gy - m.y, gx - m.x) / R;
+      }
+      drive = Math.abs(((a - m.angle + 540) % 360) - 180) > 58 ? 0 : 1;
+    }
+  } else {
+    // ---- 无射线：绕墙端探出，导航逼近 ----
+    s.quiet = 0;
+    s.relocate = null;
+    const f = s.flank;
+    const remaining = f ? Math.hypot(m.x - f[0], m.y - f[1]) : 0;
+    if (f && remaining + 12 < s.bestDist) { s.bestDist = remaining; s.progress = s.tick; }
+    if (f && (remaining < 9 || s.tick - s.progress > (o.time_left < 10 ? 68 : 110))) {
+      s.avoid = f;
+      s.flank = null;
+      s.wp = null;
+    }
+    if (!s.flank) {
+      s.flank = flankGoal(s, m, e, wallHit[2]);
+      s.progress = s.tick;
+      s.bestDist = Infinity;
+    }
+    let gx = e.x, gy = e.y;
+    if (s.flank) { gx = s.flank[0]; gy = s.flank[1]; }
+    if (!clearPath(s, m.x, m.y, gx, gy, s.r + 1)) {
+      if (!s.wp || s.tick % 12 === 1 || Math.hypot(m.x - s.wp[0], m.y - s.wp[1]) < 8) {
+        s.wp = navPoint(s, gx, gy);
+        if (s.wp && !clearPath(s, m.x, m.y, s.wp[0], s.wp[1], s.r)) s.wp = navPoint(s, gx, gy);
+      }
+      gx = s.wp[0]; gy = s.wp[1];
+    } else s.wp = null;
+    a = Math.atan2(gy - m.y, gx - m.x) / R;
+    // 隔墙也提前把炮口转向敌车，避免开门被先手。
+    const toE = Math.atan2(dy, dx) / R;
+    if (d < 420) a = toE;
+    drive = Math.abs(((a - m.angle + 540) % 360) - 180) > 52 ? 0 : 1;
+  }
+
+  // ---- 卡死脱困 ----
+  const moved = s.px == null ? 0 : Math.hypot(m.x - s.px, m.y - s.py);
+  if (drive !== 0 && moved < 0.45) s.stuck++; else s.stuck = 0;
+  s.px = m.x; s.py = m.y;
+  if (s.stuck > 14) {
+    s.detach = s.tick + 30;
+    let bestAng = m.angle, bestRoom = -1;
+    for (const off of [-135, -90, -45, 0, 45, 90, 135]) {
+      const ang = m.angle + off;
+      const ux = Math.cos(ang * R), uy = Math.sin(ang * R);
+      let room = 0;
+      while (room < 90 && fits(s, m.x + ux * (room + 10), m.y + uy * (room + 10), s.r)) room += 10;
+      if (room > bestRoom) { bestRoom = room; bestAng = ang; }
+    }
+    s.detAng = bestAng;
+    s.stuck = 0;
+  }
+  if (s.detach && s.tick < s.detach) {
+    a = s.detAng;
+    const ux = Math.cos(s.detAng * R), uy = Math.sin(s.detAng * R);
+    drive = fits(s, m.x + ux * 12, m.y + uy * 12, s.r) ? 1 : -1;
+  }
+
+  let diff = ((a - m.angle + 540) % 360) - 180;
+  let steer = Math.abs(diff) > s.step * 0.5 ? (diff > 0 ? 1 : -1) : 0;
+
+  // ---- 躲弹：装填前段允许完整躲弹，贴脸非紧急保持动作 ----
+  const reload = s.fired == null ? 99 : s.tick - s.fired;
+  const seg = collectThreats(o, s, m, e);
+  [drive, steer] = planDodge(s, m, seg, drive, steer, brawl && (m.canFire || reload >= 22));
+  s.prevDrive = drive;
+
+  // ---- 预测本 tick 结束位姿（先转向后移动，与引擎一致）----
+  const ang = m.angle + s.step * steer;
+  const ar = ang * R;
+  const l = drive * s.speed / 60;
+  let nx = m.x + l * Math.cos(ar);
+  let ny = m.y + l * Math.sin(ar);
+  if (!fits(s, nx, m.y, s.r)) nx = m.x;
+  if (!fits(s, nx, ny, s.r)) ny = m.y;
+  const u = Math.cos(ar), v = Math.sin(ar);
+  const mx = nx + s.nose * u, my = ny + s.nose * v;
+
+  // 倒车贴墙保护：后退方向没有落脚空间就不要退。
+  if (drive === -1 && !fits(s, m.x - Math.abs(l) * Math.cos(ar), m.y - Math.abs(l) * Math.sin(ar), s.r)) drive = 0;
+
+  let fire = false;
+  if (m.canFire && fits(s, mx, my, s.br) && clearPath(s, nx, ny, mx, my, s.br)) {
+    const muzzleHit = cast(s, mx, my, u, v, s.w + s.h, s.br);
+    const reach = muzzleHit[0];
+    // 自弹反弹后是否会回到自己车身；有此风险时直射要求四种未来姿态全部命中。
+    const selfRisk = selfBounceHit(s, mx, my, u, v, nx, ny);
+    for (let i = 0; i < tanks.length; i++) {
+      const q = tanks[i];
+      if (!q.alive || q.id === m.id) continue;
+      const qv = s.track[q.id] || e;
+      if (directShot(s, qv, mx, my, u, v, reach, selfRisk)) { fire = true; break; }
+    }
+    // 贴脸快速复核：领射点或中心点任一落入容差、视线通即开火。
+    if (!fire && brawl) {
+      const lt = clamp((d - s.nose) / s.bs, 0, 0.6);
+      const px = e.x + e.vx * lt, py = e.y + e.vy * lt;
+      const tol = Math.asin(Math.min(1, (s.r + s.br + 1) / d)) / R;
+      const errLead = Math.abs(((Math.atan2(py - ny, px - nx) / R - ang + 540) % 360) - 180);
+      const errCenter = Math.abs(((Math.atan2(e.y - ny, e.x - nx) / R - ang + 540) % 360) - 180);
+      if ((errLead <= tol + 2 || errCenter <= tol + 1.5) && clearPath(s, mx, my, e.x, e.y, s.br)) fire = true;
+    }
+    // 顺路近程折射。
+    if (!fire && !selfRisk && !los && reach > 50) fire = bounceShot(s, m, e, ang, nx, ny) > 62;
+  }
+  if (fire) { s.fired = s.tick; s.quiet = 0; s.relocate = null; }
+
+  return { up: drive === 1, down: drive === -1, left: steer === -1, right: steer === 1, fire };
 }

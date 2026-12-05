@@ -1,0 +1,50 @@
+{
+  "title": {
+    "hash": "417d00391c8e3f2b",
+    "ext": "wav",
+    "duration": 4.884,
+    "chars": 28
+  },
+  "concept": {
+    "hash": "9e206382a99d29e2",
+    "ext": "wav",
+    "duration": 9.777,
+    "chars": 59
+  },
+  "loop": {
+    "hash": "4f90ccba39812a24",
+    "ext": "wav",
+    "duration": 12.216,
+    "chars": 69
+  },
+  "api": {
+    "hash": "3e308badecf338a3",
+    "ext": "wav",
+    "duration": 10.4,
+    "chars": 53
+  },
+  "battle-open": {
+    "hash": "50e19ccae9e72525",
+    "ext": "wav",
+    "duration": 12.812,
+    "chars": 79
+  },
+  "battle-maze": {
+    "hash": "9403592d52430ef6",
+    "ext": "wav",
+    "duration": 11.933,
+    "chars": 60
+  },
+  "fair": {
+    "hash": "9df34efcba8cdfc4",
+    "ext": "wav",
+    "duration": 12.758,
+    "chars": 67
+  },
+  "outro": {
+    "hash": "6202ae07214405a6",
+    "ext": "wav",
+    "duration": 7.531,
+    "chars": 48
+  }
+}

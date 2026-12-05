@@ -42,9 +42,11 @@ const BS = 320;
 const HIT_R2 = 17.5 * 17.5; // 命中判定（略保守于真实 18）
 const SELF_R2 = 21 * 21; // 自伤判定
 const THREAT_R2 = 27 * 27; // 触发躲弹的来弹半径
+const HOT_R2 = 20 * 20; // 敌炮线离我这么近且它冷却就绪 → 当真实威胁
 const SAFE_PAD = 1.8; // 躲弹安全余量（车身外）
 const MAX_BOUNCE = 5;
 const H = 72; // 躲弹推演帧数（1.2s）
+const LEAD = 0.6; // 提前量最长按 0.6s 飞行时间给
 const KSCAN = 180; // 瞄准槽最长飞行帧数（3s）
 const KFIRE = 212; // 开火复核最长飞行帧数（3.5s）
 const STRONG_K = 55; // 必杀：子弹 0.9s 内弹回自己才放弃
@@ -515,7 +517,7 @@ function simShot(sc, x, y, aDeg, maxFrames, enemies, vel, sx, sy, checkSelf) {
         return;
       }
     }
-    const lk = (tr.ts[i] < 0.3 ? tr.ts[i] : 0.3);
+    const lk = tr.ts[i] < LEAD ? tr.ts[i] : LEAD; // 提前量按全程飞行时间给
     let nearest = Infinity;
     for (let j = 0; j < enemies.length; j++) {
       const e = enemies[j];
@@ -626,7 +628,7 @@ function fireInfo(sc, pose, enemies, vel, f) {
       }
     }
     if (hit) continue;
-    const lk = tr.ts[i] < 0.3 ? tr.ts[i] : 0.3;
+    const lk = tr.ts[i] < LEAD ? tr.ts[i] : LEAD;
     for (let j = 0; j < enemies.length; j++) {
       const e = enemies[j];
       const v = vel[e.id];
@@ -996,8 +998,23 @@ function think(obs, state) {
   state.targetId = target.id;
 
   // ---- 敌车速度：只在连续 0.3s 稳定直行时做提前量 ----
+  // 敌车速度直接取 obs 的油门 + 朝向（瞬时值，比 0.3s 窗口平均准得多）
   const vel = {};
-  for (let i = 0; i < enemies.length; i++) vel[enemies[i].id] = enemyVel(enemies[i], state);
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i];
+    const sp = e.throttle === 'forward' ? 110 : e.throttle === 'backward' ? -110 : 0;
+    vel[e.id] = { vx: Math.cos(e.angle * R) * sp, vy: Math.sin(e.angle * R) * sp };
+  }
+
+  // ---- 双方装填倒计时：由 canFire 的跳变推算（开火后下一帧变 false，约 30 帧）----
+  const cds = state.cds || (state.cds = {});
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i];
+    const p = cds[e.id];
+    cds[e.id] = e.canFire ? 0 : p ? Math.max(1, p - 1) : 29;
+  }
+  const mCd = me.canFire ? 0 : state.mCd ? Math.max(1, state.mCd - 1) : 29;
+  state.mCd = mCd;
 
   // ---- 脱困计时 ----
   const moved = Math.hypot(me.x - state.px, me.y - state.py);
@@ -1029,7 +1046,10 @@ function think(obs, state) {
     const c = Math.cos(e.angle * R);
     const s = Math.sin(e.angle * R);
     const tr = threatTrace(sc, e.x + MUZZLE * c, e.y + MUZZLE * s, c * BS, s * BS, MAX_BOUNCE, 62);
-    if (minDist2(tr, me.x, me.y) < 900) {
+    const md = minDist2(tr, me.x, me.y);
+    if (md < 900) {
+      // 敌车冷却就绪、炮线已经压着我（±20px）：这一枪随时会来，按真实威胁处理，
+      // 躲弹搜索会提前离开炮线，而不是等子弹出膛才反应（近距那时已来不及）。
       tr.soft = true;
       threats.push(tr);
     }
@@ -1107,12 +1127,51 @@ function think(obs, state) {
     tr = fi.tr;
     goal = fi.goal;
   } else {
-    const los = losClear(sc, me.x, me.y, target.x, target.y, 6);
+    // 子弹口径（4px）的视线：敌人能顺着这条路打我，我就该沿这条路瞄，而不是绕路逼近
+    const los = losClear(sc, me.x, me.y, target.x, target.y, 4);
+    // 决斗判断：对枪时停车瞄准最危险——开火后装填的 30 帧里继续停着，对方的回击弹
+    // 沿我车头方向飞来，前进后退都躲不开。所以：我在装填而对方马上能开火 → 先躲；
+    // 双方都能开火但对方会先对准（近距）→ 也先躲。躲 = 车头转向垂直于对方炮线并移动，
+    // 让它的任何一枪都能靠「继续 / 反向」闪开；等它开火进入装填，再转身开火。
+    const eCd = cds[target.id];
+    const lineA = Math.atan2(me.y - target.y, me.x - target.x) / R; // 敌 → 我
+    const tolDeg = Math.asin(Math.min(1, 18 / Math.max(dB, 1))) / R; // 对方炮误差在此内就能打中我
+    const eAlign = (Math.abs(adiff(target.angle, lineA)) - tolDeg) / TURN; // 对方还要几帧能开火
+    let duel = 0;
+    if (los && dB <= 320 && enemies.length === 1) {
+      if (mCd > 4 && eCd <= 6) duel = 2;
+      else if (
+        me.canFire &&
+        eCd === 0 &&
+        dB < 240 &&
+        (sol < 0 || Math.abs(adiff(me.angle, solAng)) / TURN > eAlign + 2)
+      ) {
+        duel = 2;
+      }
+    }
     if (!los) {
       const fi = navIntent(state, me, target.x, target.y, false);
       mv = fi.mv;
       tr = fi.tr;
       goal = fi.goal;
+    } else if (duel === 2) {
+      // 四个躲避朝向：垂直于炮线 ±10°，前进 / 倒车各两种；选转向最少且不顶墙的
+      let bestC = 1e9;
+      for (let q = 0; q < 4; q++) {
+        const a = lineA + (q < 2 ? 80 : 100) * (q % 2 === 0 ? 1 : -1);
+        const m = q < 2 ? 1 : -1;
+        let c = Math.abs(adiff(me.angle, a));
+        const mx = me.x + Math.cos(a * R) * 30 * m;
+        const my = me.y + Math.sin(a * R) * 30 * m;
+        if (hitWalls(sc, mx, my, TANK_R)) c += 120;
+        if (c < bestC) {
+          bestC = c;
+          const d = adiff(me.angle, a);
+          tr = d > 1.3 ? 1 : d < -1.3 ? -1 : 0;
+          mv = Math.abs(d) < 60 ? m : 0;
+          goal = { k: 'aim', a: a };
+        }
+      }
     } else if (sol >= 0 && solK <= 190) {
       const err = adiff(me.angle, solAng);
       tr = err > 1.3 ? 1 : err < -1.3 ? -1 : 0;

@@ -15,8 +15,8 @@ const index = Number(process.argv[2] || 2);
 const seed = `20260101-g${index}`;
 const engine = new GameEngine({ seed, mapStyle: 'maze', maxPlayers: 2, autoStart: false, scoreToWin: 1, roundSeconds: 60 });
 const d = createStrategy({ source: doubaoSrc, filename: 'doubao.js', seed: `${seed}#doubao` }).controller;
-const g = load('strategies/gemini-4-hydrogen.js', `${seed}#gemini-4-hydrogen`);
-const order = index % 2 === 1 ? ['doubao', 'gemini-4-hydrogen'] : ['gemini-4-hydrogen', 'doubao'];
+const g = load('strategies/gemini.js', `${seed}#gemini`);
+const order = index % 2 === 1 ? ['doubao', 'gemini'] : ['gemini', 'doubao'];
 const ps = {};
 for (const name of order) {
   const ctrl = name === 'doubao' ? d : g;

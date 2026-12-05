@@ -1,0 +1,26 @@
+{
+  "name": "tank-intro-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "大模型坦克大战：纯代码项目介绍视频",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "replay": "node scripts/generate-replay.mjs",
+    "audio": "node scripts/generate-audio.mjs",
+    "render": "remotion render src/index.jsx TankIntro out/tank-intro.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "build": "npm run replay && npm run audio && npm run render",
+    "studio:vo": "remotion studio src/index-vo.jsx",
+    "tts": "node scripts/tts.mjs",
+    "tts:dry": "node scripts/tts.mjs --dry",
+    "audio:vo": "node scripts/generate-audio-vo.mjs",
+    "render:vo": "node scripts/render-vo.mjs",
+    "build:vo": "npm run replay && npm run tts && npm run audio:vo && npm run render:vo"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  }
+}
